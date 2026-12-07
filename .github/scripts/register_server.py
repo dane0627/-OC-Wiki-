@@ -54,28 +54,44 @@ def public_probe(s):
         code=e.code; e.close()
         if code not in (401,403):
             raise Invalid('원본 테이블 접근 차단을 검증할 수 없습니다. 최신 setup.sql을 확인하세요.') from None
-    req=urllib.request.Request(s['url']+'/rest/v1/rpc/oc_directory88',headers=headers,
-        data=b'{"p_share":null}',method='POST')
-    try:
-        with opener.open(req,timeout=12) as res:
-            data=res.read(512_001)
-    except urllib.error.HTTPError as e:
-        code=e.code; e.close()
-        raise Invalid(f'전체 공개 전용 API 검증 실패 ({code}). 최신 공개 목록 SQL이 필요합니다.') from None
-    if len(data)>512_000: raise Invalid('공개 목록 응답이 너무 큽니다.')
-    try: rows=json.loads(data)
-    except (ValueError,UnicodeError): raise Invalid('공개 목록 JSON 형식 오류') from None
+    missing_rpc=object()
+    def list_rpc(name):
+        req=urllib.request.Request(s['url']+'/rest/v1/rpc/'+name,headers=headers,
+            data=b'{"p_share":null}',method='POST')
+        try:
+            with opener.open(req,timeout=12) as res:
+                data=res.read(512_001)
+        except urllib.error.HTTPError as e:
+            code=e.code
+            try:
+                error=json.loads(e.read(8192))
+                missing=code==404 and isinstance(error,dict) and error.get('code')=='PGRST202'
+            except (ValueError,UnicodeError): missing=False
+            finally: e.close()
+            if missing and name=='oc_directory88': return missing_rpc
+            raise Invalid(f'공개 목록 API 검증 실패 ({code}). 공개 목록 SQL을 확인하세요.') from None
+        if len(data)>512_000: raise Invalid('공개 목록 응답이 너무 큽니다.')
+        try: return json.loads(data,object_pairs_hook=unique_object)
+        except (ValueError,UnicodeError): raise Invalid('공개 목록 JSON 형식 오류') from None
+    rows=list_rpc('oc_directory88')
+    legacy=rows is missing_rpc
+    if legacy:
+        # 8.5+ exposes only intentionally published snapshots via this RPC.
+        # Never fall back to the raw table or request a specific share ID.
+        rows=list_rpc('oc_public85')
     if not isinstance(rows,list) or len(rows)>100: raise Invalid('공개 목록 형식 오류')
-    allowed={'id','title','author','updated_at','allow_comments','visibility'}
+    allowed={'id','title','author','updated_at','allow_comments'}
+    if not legacy: allowed.add('visibility')
     ids=set()
     for r in rows:
-        if not isinstance(r,dict) or set(r)!=allowed or r.get('visibility')!='public':
-            raise Invalid('전체 공개 메타데이터만 허용됩니다.')
+        if not isinstance(r,dict) or set(r)!=allowed or (not legacy and r.get('visibility')!='public'):
+            raise Invalid('허용된 공개 메타데이터만 반환해야 합니다.')
         if not isinstance(r['id'],str) or not UUID.fullmatch(r['id']) or r['id'].lower() in ids:
             raise Invalid('공개 목록 ID 형식 오류')
         if not all(isinstance(r[k],str) for k in ('title','author','updated_at')) or not isinstance(r['allow_comments'],bool):
             raise Invalid('공개 목록 필드 형식 오류')
         ids.add(r['id'].lower())
+    return 'legacy' if legacy else 'public'
 
 def gh(path,method='GET',data=None):
     cmd=['gh','api','--method',method,path]
@@ -118,7 +134,9 @@ def main():
     for issue in issues[:50]:
         n=int(issue['number'])
         try:
-            s=parse_issue(issue.get('body')); public_probe(s); msg=approve(s); notify(n,msg,True); print(f'#{n}: approved')
+            s=parse_issue(issue.get('body')); mode=public_probe(s); msg=approve(s)
+            if mode=='legacy': msg+=' (기존 공개 목록 API 호환 모드)'
+            notify(n,msg,True); print(f'#{n}: approved')
         except Invalid as e:
             notify(n,'자동 승인 보류: '+str(e)+' 요청 정보를 수정하거나 운영자에게 문의하세요.'); print(f'#{n}: pending validation')
         except (urllib.error.URLError,TimeoutError,json.JSONDecodeError,OSError):
@@ -164,10 +182,31 @@ def self_test():
         def test_private_partial_link_and_payload_rejected(self):
             for data in [[dict(row,visibility=x)] for x in ('private','partial','link')]+[[dict(row,payload={})],[row,row]]:
                 with patch.object(opener,'open',side_effect=[forbidden(),response(data)]),self.assertRaises(Invalid): public_probe(example)
-        def test_no_legacy_fallback(self):
-            err=urllib.error.HTTPError(example['url'],404,'Not Found',{},io.BytesIO(b''))
-            with patch.object(opener,'open',side_effect=[forbidden(),err]) as m,self.assertRaises(Invalid):
-                public_probe(example)
+        def missing_directory(self):
+            return urllib.error.HTTPError(example['url'],404,'Not Found',{},io.BytesIO(b'{"code":"PGRST202"}'))
+        def test_legacy_public(self):
+            legacy={k:v for k,v in row.items() if k!='visibility'}
+            with patch.object(opener,'open',side_effect=[forbidden(),self.missing_directory(),response([legacy])]) as m:
+                self.assertEqual(public_probe(example),'legacy')
+                self.assertTrue(m.call_args.args[0].full_url.endswith('/rpc/oc_public85'))
+                self.assertEqual(m.call_args.args[0].data,b'{"p_share":null}')
+        def test_legacy_empty(self):
+            with patch.object(opener,'open',side_effect=[forbidden(),self.missing_directory(),response([])]):
+                self.assertEqual(public_probe(example),'legacy')
+        def test_legacy_reject_unexpected_fields(self):
+            legacy={k:v for k,v in row.items() if k!='visibility'}
+            for data in [[dict(legacy,payload={})],[dict(legacy,visibility='private')],[dict(legacy,owner_id='secret')],[legacy,legacy],None]:
+                with patch.object(opener,'open',side_effect=[forbidden(),self.missing_directory(),response(data)]),self.assertRaises(Invalid): public_probe(example)
+        def test_legacy_missing_no_raw_fallback(self):
+            with patch.object(opener,'open',side_effect=[forbidden(),self.missing_directory(),self.missing_directory()]) as m,self.assertRaises(Invalid): public_probe(example)
+            self.assertEqual(m.call_count,3)
+        def test_no_fallback_on_other_errors(self):
+            for code in (401,403,404,500):
+                err=urllib.error.HTTPError(example['url'],code,'Error',{},io.BytesIO(b''))
+                with patch.object(opener,'open',side_effect=[forbidden(),err]) as m,self.assertRaises(Invalid): public_probe(example)
+                self.assertEqual(m.call_count,2)
+        def test_no_fallback_on_null(self):
+            with patch.object(opener,'open',side_effect=[forbidden(),response(None)]) as m,self.assertRaises(Invalid): public_probe(example)
             self.assertEqual(m.call_count,2)
         def test_registry_preserved(self):
             old=dict(example,url='https://bbbbbbbbbbbbbbbbbbbb.supabase.co')
