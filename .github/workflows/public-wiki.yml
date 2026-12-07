@@ -1,1 +1,85 @@
+name: Public wiki registration and Pages
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/public-wiki.yml'
+      - '.github/scripts/register_server.py'
+  issues:
+    types: [opened, edited, reopened]
+  workflow_dispatch:
+  schedule:
+    - cron: '17 */2 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('ocwiki-pr-{0}', github.event.pull_request.number) || 'ocwiki-register-and-pages' }}
+  cancel-in-progress: false
+jobs:
+  test:
+    if: github.event_name != 'issues' || startsWith(github.event.issue.title, '공개 서버 등록 요청:')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Offline regression tests
+        run: python3 .github/scripts/register_server.py --self-test
+  register:
+    needs: test
+    if: github.repository == 'dane0627/-OC-Wiki-' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: write
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Validate and register pending public servers
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/scripts/register_server.py
+  build:
+    needs: register
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/configure-pages@v5
+      - name: Stage only the public site files
+        run: |
+          mkdir -p "$RUNNER_TEMP/ocwiki-site"
+          python3 -m json.tool servers.json >/dev/null
+          cp index.html servers.json "$RUNNER_TEMP/ocwiki-site/"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ runner.temp }}/ocwiki-site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
 
