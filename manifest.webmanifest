@@ -1,0 +1,32 @@
+{
+  "id": "./",
+  "name": "자캐위키 · OBSIDIAN",
+  "short_name": "자캐위키",
+  "description": "나만의 캐릭터와 세계관을 기록하는 위키",
+  "lang": "ko",
+  "start_url": "./#home",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#101918",
+  "theme_color": "#101918",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+'use strict';
+const ROOT=new URL(self.registration.scope);
+const PREFIX='ocwiki-pwa:'+ROOT.pathname+':';
+const CACHE=PREFIX+'8.8.27';
+const SHELL=new URL('index.html',ROOT).href;
+const STATIC=['manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable.png'].map(p=>new URL(p,ROOT).href);
+self.addEventListener('install',event=>event.waitUntil((async()=>{
+ const cache=await caches.open(CACHE);
+ await cache.addAll([SHELL,...STATIC].map(url=>new Request(url,{cache:'reload'})));
+})()));
+self.addEventListener('activate',event=>event.waitUntil((async()=>{
+ for(const key of await caches.keys())if(key.startsWith(PREFIX)&&key!==CACHE)await caches.delete(key);
+ await self.clients.claim();
+})()));
+self.addEventListener('fetch',event=>{
+ const req=event.request,url=new URL(req.url);
+ if(req.method!=='GET'||url.origin!==ROOT.origin)return;
+ // No caching of API requests, public-server lists, shared URL query strings or private data.
+ if(req.mode==='navigate'&&!url.search&&(url.pathname===ROOT.pathname||url.pathname===new URL(SHELL).pathname)){
+  event.respondWith((async()=>{
+   const cache=await caches.open(CACHE);
+   try{const response=await fetch(req,{cache:'no-cache'});if(response.ok&&!response.redirected&&response.headers.get('content-type')?.includes('text/html'))await cache.put(SHELL,response.clone()).catch(()=>{});return response;}
+   catch{ return await cache.match(SHELL)||new Response('오프라인입니다. 인터넷 연결 후 다시 열어 주세요.',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}}); }
+  })());
+ }else if(STATIC.includes(url.href))event.respondWith((async()=>{
+  const cache=await caches.open(CACHE);try{const response=await fetch(req);if(response.ok)await cache.put(req,response.clone()).catch(()=>{});return response}catch{return await cache.match(req)||Response.error()}
+ })());
+});
