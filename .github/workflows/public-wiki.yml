@@ -65,7 +65,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/ocwiki-site"
           python3 -m json.tool servers.json >/dev/null
           python3 -m json.tool manifest.webmanifest >/dev/null
-          cp index.html servers.json manifest.webmanifest sw.js icon-192.png icon-512.png icon-maskable.png "$RUNNER_TEMP/ocwiki-site/"
+          cp index.html servers.json manifest.webmanifest sw.js icon-192.png icon-512.png icon-maskable.png sitemap.xml og-preview.png google07527da612a25d38.html "$RUNNER_TEMP/ocwiki-site/"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: ${{ runner.temp }}/ocwiki-site
