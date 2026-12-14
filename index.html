@@ -3655,4 +3655,17 @@ window.addEventListener('hashchange',render);window.addEventListener('beforeunlo
  update();
  if(enabled&&'serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(e=>console.warn('자캐위키 오프라인 설정 실패:',e));}
 })();
+</script><script>
+(()=>{
+'use strict';
+// Anonymous daily browser visit. Never sends an IP, account, document or URL.
+if(location.hostname!=='oc-wiki-a4c.pages.dev'||document.getElementById('ocwiki-portable87')||window.top!==window.self)return;
+const opt='ocwiki-analytics-optout8849',key='ocwiki-analytics-day8849';let busy=false;
+const blocked=()=>navigator.globalPrivacyControl===true||navigator.doNotTrack==='1'||window.doNotTrack==='1';
+let footer=document.querySelector('footer.foot');let toggle=document.createElement('button');toggle.type='button';toggle.style.cssText='border:0;background:transparent;color:inherit;text-decoration:underline;font-size:12px;margin:0 6px;cursor:pointer';
+function paint(){try{toggle.textContent=blocked()?'방문 통계 꺼짐 (브라우저 설정)':localStorage.getItem(opt)==='1'?'방문 통계 켜기':'방문 통계 끄기'}catch{toggle.textContent='방문 통계 사용 불가'}}
+async function collect(){if(busy||blocked()||document.visibilityState==='hidden'||!navigator.onLine)return;busy=true;try{if(localStorage.getItem(opt)==='1')return;const day=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());let state;try{state=JSON.parse(localStorage.getItem(key)||'null')}catch{}if(!state||state.day!==day){state={day,id:crypto.randomUUID(),sent:false};localStorage.setItem(key,JSON.stringify(state))}if(state.sent)return;let country='ZZ';try{const r=await fetch('/cdn-cgi/trace',{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(4000)});if(r.ok){const m=(await r.text()).match(/^loc=([A-Z]{2})\s*$/m);if(m)country=m[1]}}catch{}if(localStorage.getItem(opt)==='1'||blocked())return;const r=await fetch('https://ylqcghzzdyndqkuayguz.supabase.co/rest/v1/rpc/oc_visit8849',{method:'POST',headers:{apikey:'sb_publishable_MwoQ6TvJUCJpS2e82JguCw_y-J_XIKi','Content-Type':'application/json'},body:JSON.stringify({p_visitor:state.id,p_country:country}),credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(8000)});if(r.ok){const result=await r.json();if(result.ok===true&&localStorage.getItem(opt)!=='1'){state.sent=true;localStorage.setItem(key,JSON.stringify(state))}}}catch{}finally{busy=false}}
+try{if(footer){footer.append(' · ',toggle);toggle.onclick=()=>{try{if(blocked())return;let off=localStorage.getItem(opt)==='1';if(off){localStorage.removeItem(opt);collect()}else{localStorage.setItem(opt,'1');localStorage.removeItem(key)}paint()}catch{}};paint()}if(typeof policy8832!=='undefined')policy8832.privacy.body+='<h3>익명 방문 통계</h3><p>서비스 운영을 위해 하루 단위 무작위 브라우저 식별자와 접속 국가(Cloudflare 기준)를 수집합니다. 계정, 문서, IP 주소를 방문 통계에 저장하지 않습니다. 최근 30일 기록을 보유하며 오래된 기록은 새 방문 시 정리합니다. 페이지 하단의 방문 통계 끄기 또는 브라우저의 Do Not Track / Global Privacy Control 설정으로 수집을 거부할 수 있습니다. 접속 국가는 국적을 의미하지 않습니다.</p>'}catch{}
+setTimeout(collect,1600);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')collect()});window.addEventListener('online',collect);setInterval(collect,60000);
+})();
 </script></body></html>
