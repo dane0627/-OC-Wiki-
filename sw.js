@@ -1,12 +1,15 @@
 'use strict';
 const ROOT=new URL(self.registration.scope);
 const PREFIX='ocwiki-pwa:'+ROOT.pathname+':';
-const CACHE=PREFIX+'8.8.49';
+const CACHE=PREFIX+'8.8.49-loadfix1';
 const SHELL=new URL('index.html',ROOT).href;
 const STATIC=['manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable.png'].map(p=>new URL(p,ROOT).href);
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(CACHE);
- await cache.addAll([SHELL,...STATIC].map(url=>new Request(url,{cache:'reload'})));
+ await cache.add(new Request(SHELL,{cache:'reload'}));
+ // Missing optional icon or manifest files must not prevent activation.
+ await Promise.allSettled(STATIC.map(url=>cache.add(new Request(url,{cache:'reload'}))));
+ await self.skipWaiting();
 })()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
  for(const key of await caches.keys())if(key.startsWith(PREFIX)&&key!==CACHE)await caches.delete(key);
