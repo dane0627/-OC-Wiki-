@@ -1,8 +1,9 @@
 'use strict';
 const ROOT=new URL(self.registration.scope);
 const PREFIX='ocwiki-pwa:'+ROOT.pathname+':';
-const CACHE=PREFIX+'8.8.60-store-support2';
+const CACHE=PREFIX+'8.8.63-sheet-guide-fix';
 const SHELL=new URL('index.html',ROOT).href;
+const MAKER=new URL('sheet-maker.html',ROOT).href;
 const STATIC=['manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable.png'].map(p=>new URL(p,ROOT).href);
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(CACHE);
@@ -25,6 +26,7 @@ self.addEventListener('fetch',event=>{
    try{const response=await fetch(req,{cache:'no-cache'});if(response.ok&&!response.redirected&&response.headers.get('content-type')?.includes('text/html'))await cache.put(SHELL,response.clone()).catch(()=>{});return response;}
    catch{ return await cache.match(SHELL)||new Response('오프라인입니다. 인터넷 연결 후 다시 열어 주세요.',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}}); }
   })());
+ }else if(req.mode==='navigate'&&!url.search&&(url.pathname===new URL(MAKER).pathname||url.pathname===new URL('sheet-maker',ROOT).pathname)){event.respondWith((async()=>{const cache=await caches.open(CACHE);try{const response=await fetch(req,{cache:'no-cache'});if(response.ok&&response.headers.get('content-type')?.includes('text/html'))await cache.put(MAKER,response.clone()).catch(()=>{});return response;}catch{return await cache.match(MAKER)||new Response('시트 메이커를 처음 열려면 인터넷에 연결해 주세요.',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}})}})());
  }else if(STATIC.includes(url.href))event.respondWith((async()=>{
   const cache=await caches.open(CACHE);try{const response=await fetch(req);if(response.ok)await cache.put(req,response.clone()).catch(()=>{});return response}catch{return await cache.match(req)||Response.error()}
  })());

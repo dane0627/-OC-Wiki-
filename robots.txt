@@ -1,0 +1,4 @@
+User-agent: *
+Disallow: /admin
+Disallow: /api/
+Sitemap: https://oc-wiki-a4c.pages.dev/sitemap.xml

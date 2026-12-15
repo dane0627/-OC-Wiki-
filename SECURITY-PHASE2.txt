@@ -1,0 +1,76 @@
+OC WIKI 8.8.60 — 보안 개선 2차 (2026-12-15)
+기준: 이전 8.8.60 보안 업데이트 파일. 기존 위키 데이터/디자인/상점 변경 없음.
+
+[배포]
+Cloudflare Pages 프로젝트의 저장소 루트에 index.html, admin.html, sheet-maker.html,
+sw.js, _headers, _routes.json, functions/api/ 두 파일을 반영하세요.
+기존 아이콘/manifest/servers.json 및 기타 파일을 삭제하지 마세요.
+Cloudflare Pages Functions가 실행되는 방식으로 배포해야 합니다. 단순 정적 파일 업로드나
+GitHub Pages만으로는 운영자 HttpOnly 로그인 및 보호 방문 API가 작동하지 않습니다.
+기존 _routes.json 또는 functions가 있다면 경로를 병합하세요. 이 파일은 새 경로 두 개만
+Functions로 전달해 정적 요청까지 함수 호출량에 포함시키지 않도록 구성했습니다.
+HTML 수정 후 python3 refresh-security-headers.py 실행 → _headers 동시 배포 필수.
+
+[운영자 MFA 및 세션]
+Supabase 서버의 관리자 API 4개에 등록된 MFA 계정의 aal2 검사를 설치했습니다.
+현재 관리자는 MFA 미등록 상태입니다. 배포 후 공식 주소 /admin.html에서 로그인하고
+'2단계 인증 설정' → 인증 앱 수동 추가 → 6자리 코드 입력 → 로그아웃/재로그인으로 검증하세요.
+등록 시 비밀 키를 타인에게 보내거나 스크린샷으로 공유하지 마세요. 인증 앱 복구 수단을
+확보하세요. 등록 후 aal1로는 관리자 API 접근이 거부됩니다. 미등록 시 기존 권한을 유지합니다.
+공식 pages.dev 운영 콘솔은 /api/admin-session에서 HttpOnly, Secure, SameSite=Strict
+쿠키를 사용하며 브라우저 JS에 실제 토큰을 반환하지 않습니다. 일반 위키 로그인 및 외부
+개인 서버는 기존 탭 저장소 방식입니다. 별도의 전면 인증 아키텍처 전환이 필요합니다.
+실제 Pages Functions 및 Supabase Auth MFA 등록·로그인 연동은 미검증입니다.
+관리자 쿠키는 공식 주소의 API 경로로 제한됩니다. 다른 탭 동시 갱신, 비밀번호 변경,
+세션 폐기, 브라우저 종료 및 MFA 복구 시나리오는 실환경에서 확인하세요.
+
+[Turnstile]
+Cloudflare 대시보드 → Turnstile → 위젯 추가 → 허용 호스트 oc-wiki-a4c.pages.dev.
+Pages 프로젝트 → Settings → Variables and Secrets에 TURNSTILE_SITE_KEY와
+TURNSTILE_SECRET_KEY를 설정합니다(후자는 Secret). 재배포하세요.
+관리자 로그인 화면 위젯과 서버 Siteverify 확인이 활성화됩니다. 둘 중 하나만 등록하면
+로그인이 거부될 수 있으므로 두 값을 함께 입력하세요. 직접 Supabase Auth 호출을
+막으려면 일반 로그인/가입/비밀번호 복구 및 사용자명 로그인 Edge Function에도 CAPTCHA를
+연동한 다음 Supabase Auth CAPTCHA를 활성화해야 합니다. 이번 파일은 그 전면 연동이
+아니므로 일반 로그인에서의 봇 차단 또는 직접 Auth API 우회 차단을 보장하지 않습니다.
+
+[방문 통계]
+기존 집계는 아직 동작합니다. 새 DB 함수 및 기존 우회 차단 조건은 서버에 설치했습니다.
+1. python3 tools/generate-visit-secret.py 를 로컬에서 실행하세요.
+2. 표시되는 OC_VISIT_SECRET 값을 Pages Variables and Secrets에 Secret으로 추가하세요.
+3. Pages Functions 포함 배포 후 /api/visit 경로를 확인하고 출력된 SQL(해시만)을 Supabase
+   SQL Editor에서 실행하세요. Secret 원문은 DB SQL에 붙여넣거나 공개 저장소에 올리지 마세요.
+4. 새 탭/브라우저에서 실제 기록이 들어오는지 확인하세요. 같은 네트워크 하루 30건,
+   전체 하루 5,000건 및 400MB 보호선이 적용됩니다. 공유 IP 사용자는 과소 집계될 수 있습니다.
+5. 문제가 생기면 update oc_operator.visit_gateway2026 set enabled=false; 로 기존
+   집계 허용을 복구한 후 Pages에서 OC_VISIT_SECRET을 제거하고 재배포하세요.
+   키 등록 상태에서 DB만 비활성화하면 보호 경로 호출이 실패하므로 두 설정 모두 복구합니다.
+원본 IP를 DB에 기록하지 않고 날짜별 HMAC만 보관합니다(최근 이틀; 새 기록 시 정리).
+
+[Git 이력]
+연결 환경에서 git clone 네트워크 접근이 불가능해 전체 이력 스캔을 실행하지 못했습니다. GitHub 최근 100개 커밋 목록은 조회했으나 변경 내용이 반환되지 않았습니다.
+저장소를 전체 clone하고 git fetch --all --tags 후 저장소 루트에서
+python3 tools/audit-git-history.py 를 실행하세요. .env 이력 및 대표 비밀 키 형태를
+값을 출력하지 않고 보고합니다. 유출이 확정되면 키 회전부터 진행하고 이력 재작성은 별도
+백업 및 협의 후 처리하세요. 공개 Supabase publishable/anon 키는 관리자 비밀 키와 다릅니다.
+
+[외부 라이브러리]
+html2canvas 1.4.1 파일에 SRI 고정 해시를 적용했습니다. 실제 CDN 파일 다운로드 검증은
+환경상 수행하지 못했습니다. PNG 내보내기를 실환경에서 확인하세요. 외부 폰트 CSS와
+동적 광고/Turnstile 스크립트는 이 SRI 적용 대상이 아닙니다.
+
+[결제]
+현재 카카오톡 수동 확인 구조를 유지합니다. 자동 결제 제공사, 웹훅 서명 형식, 테스트 키가
+정해지지 않아 실서비스 웹훅을 만들거나 자동 승인하지 않았습니다.
+tools/payment-webhook-example.mjs는 HMAC 서명·시간 검증 참고 예제일 뿐입니다.
+실제 제공사 공식 서명 규칙, 결제 상태/상점/서버 금액/통화 대조, 이벤트 중복 방지와
+트랜잭션 검증이 완료되기 전에는 결제 승인 경로에 연결하지 마세요.
+
+[검증 범위]
+JS 구문 검사, DB MFA 조건 및 기존 위키 수정·삭제 권한, 비인가 공지 수정/결제 승인 차단,
+보호 방문 함수 및 기존 우회 차단 롤백 테스트. 로그는 최근 24시간 메시지의 키/JWT 형태
+집계 검사에서 0건이었으나 로그 전체 필드·개인정보·과거 이력 검사는 아닙니다.
+기존 Edge Function 4개의 CORS 출처 설정 및 console 로그 사용 여부 일부 확인.
+전체 API 소유권 검증(공유 토큰, 공동편집, 외부 서버 포함)은 미완료입니다.
+
+모의 서버 테스트: 관리자 쿠키 토큰 비노출, 허용 API 경로, 외부 Origin 및 미제출 CAPTCHA 차단 확인.

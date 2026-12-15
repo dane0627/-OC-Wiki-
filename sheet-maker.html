@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2/dist/galmuri.css">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ecebe6,#131315);--pn:light-dark(#fff,#1c1c20);--ink:light-dark(#19191c,#ececef);--mut:light-dark(#66666e,#a0a0a8);--ln:light-dark(#dcd9d1,#303036);--fld:light-dark(#f6f5f2,#26262b);--acc:light-dark(#c4402a,#ff7d61);--acci:light-dark(#fff,#1d0c08)}
+@supports not (color:light-dark(white,black)){:root{--bg:#ecebe6;--pn:#fff;--ink:#19191c;--mut:#66666e;--ln:#dcd9d1;--fld:#f6f5f2;--acc:#c4402a;--acci:#fff}:root[data-theme=dark]{--bg:#131315;--pn:#1c1c20;--ink:#ececef;--mut:#a0a0a8;--ln:#303036;--fld:#26262b;--acc:#ff7d61;--acci:#1d0c08}}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 *{box-sizing:border-box;min-width:0}
@@ -1824,7 +1825,7 @@ function cleanMarkup(t){
   .replace(/<br\s*\/?>/gi,'\n');
 }
 function htmlToText(h){
- const doc=new DOMParser().parseFromString(String(h),'text/html');let out='';
+ const doc=document.createElement('template');doc.innerHTML=String(h);let out='';
  const walk=n=>{
   if(n.nodeType===3){out+=n.nodeValue.replace(/\s+/g,' ');return;}
   if(n.nodeType!==1)return;
@@ -1840,7 +1841,7 @@ function htmlToText(h){
   n.childNodes.forEach(walk);
   if(block)out+='\n';
  };
- walk(doc.body);
+ doc.content.childNodes.forEach(walk);
  return out.replace(/ +\n/g,'\n').replace(/\n +/g,'\n').replace(/\n{3,}/g,'\n\n');
 }
 function kvLine(l){
@@ -2102,6 +2103,7 @@ const LC='ocsheet.comm.v1',LM='ocsheet.mode',LTC='ocsheet.tplc';
 let MODE=sg(LM)==='comm'?'comm':'sheet';
 let TPC=TPLC.some(t=>t.id===sg(LTC))?sg(LTC):'form';
 let C;try{C=Object.assign(cblank(),JSON.parse(sg(LC)||'null')||csample());}catch(e){C=csample();}
+for(const k of ['info','secs','rels','stats','colors','touch','tags','likes','dislikes','tmi','quotes'])if(!Array.isArray(S[k]))S[k]=[];else S[k]=S[k].filter(x=>x!==null&&x!==undefined&&(typeof x==='object'||typeof x==='string'||typeof x==='number'));for(const k of ['info','secs','rels','stats','colors','touch'])S[k]=S[k].filter(x=>x&&typeof x==='object'&&!Array.isArray(x));S.img=raster(S.img);C.img2=raster(C.img2);for(const k of ['must','ng','refs'])if(!Array.isArray(C[k]))C[k]=typeof C[k]==='string'?C[k].split('\n'):[];
 
 /* ---------- image variants ---------- */
 function loadImg(src){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=src;});}
@@ -2146,7 +2148,7 @@ function render(){
  $('#curName').textContent=(MODE==='comm'?'커미션 · ':'')+curT().n;
  ['info','secs','rels','stats','colors','touch'].forEach(k=>{const el=$('#n-'+k);if(el)el.textContent=S[k].length?S[k].length+'개':'';});
 }
-const ro=new ResizeObserver(fit);ro.observe(frame);ro.observe(stage);
+if(typeof ResizeObserver==='function'){const ro=new ResizeObserver(fit);ro.observe(frame);ro.observe(stage);}else window.addEventListener('resize',fit);
 let rt=0,st=0;
 function later(){clearTimeout(rt);rt=setTimeout(render,140);clearTimeout(st);st=setTimeout(save,500);}
 function save(){if(!ss(LC,JSON.stringify(C))&&C.img2)ss(LC,JSON.stringify(Object.assign({},C,{img2:''})));const ok=ss(LS,JSON.stringify(S));if(!ok&&S.img){const c=Object.assign({},S,{img:''});ss(LS,JSON.stringify(c));$('#dataMsg').textContent='이미지가 커서 브라우저에는 글만 저장됐어요.';}}
@@ -2211,9 +2213,24 @@ $('#ed').addEventListener('click',e=>{
 $('#jump').addEventListener('click',()=>{const bx=MODE==='comm'?$('#bxComm'):$('#bxImp');bx.open=true;bx.scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>{const f=MODE==='comm'?bx.querySelector('input'):$('#raw');if(f)f.focus({preventScroll:true});},350);});
 $('#ed').addEventListener('change',e=>{const t=e.target;if(t.type==='checkbox'&&t.dataset.c){C[t.dataset.c]=t.checked;C._sample=false;later();}});
 /* image upload */
+async function ocRasterCheck2026(file,maxBytes=20*1024*1024){
+ if(!file||typeof file.slice!=='function'||!Number.isFinite(file.size)||file.size<12||file.size>maxBytes)throw Error('이미지 파일 크기가 허용 범위를 벗어났습니다.');
+ const type=String(file.type||'').toLowerCase();
+ if(!/^image\/(png|jpeg|webp|gif|avif)$/.test(type))throw Error('PNG, JPEG, WebP, GIF, AVIF 이미지만 사용할 수 있습니다. SVG는 지원하지 않습니다.');
+ const a=new Uint8Array(await file.slice(0,64).arrayBuffer()),str=(i,n)=>String.fromCharCode(...a.slice(i,i+n));
+ const png=a[0]===137&&str(1,3)==='PNG'&&a[4]===13&&a[5]===10&&a[6]===26&&a[7]===10;
+ const jpeg=a[0]===255&&a[1]===216&&a[2]===255;
+ const gif=str(0,6)==='GIF87a'||str(0,6)==='GIF89a';
+ const webp=str(0,4)==='RIFF'&&str(8,4)==='WEBP';
+ const avif=str(4,4)==='ftyp'&&(str(8,4)==='avif'||str(8,4)==='avis'||/avif|avis/.test(str(16,48)));
+ if(!({'image/png':png,'image/jpeg':jpeg,'image/gif':gif,'image/webp':webp,'image/avif':avif}[type]))throw Error('파일 확장자와 실제 이미지 형식이 일치하지 않습니다.');
+ return true;
+}
+function ocRasterDimensions2026(im){const w=im.naturalWidth||im.width,h=im.naturalHeight||im.height;if(!w||!h||w*h>50000000||Math.max(w,h)>20000)throw Error('이미지 해상도가 너무 큽니다. (최대 5,000만 픽셀)');}
 async function readImg(file,mx){
+ await ocRasterCheck2026(file,20*1024*1024);
  const url=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(file);});
- const im=await loadImg(url),sc=Math.min(1,mx/Math.max(im.naturalWidth,im.naturalHeight));
+ const im=await loadImg(url);ocRasterDimensions2026(im);const sc=Math.min(1,mx/Math.max(im.naturalWidth,im.naturalHeight));
  const cv=document.createElement('canvas');cv.width=Math.round(im.naturalWidth*sc);cv.height=Math.round(im.naturalHeight*sc);
  cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
  let out=cv.toDataURL('image/webp',.9);if(!out.startsWith('data:image/webp'))out=/png|gif|webp/.test(file.type)?cv.toDataURL('image/png'):cv.toDataURL('image/jpeg',.9);
@@ -2262,7 +2279,7 @@ function doImport(raw){
 }
 $('#pick').addEventListener('click',e=>{const b=e.target.closest('[data-pk]');if(!b)return;const c=PICK[+b.dataset.pk];if(c)apply(finish(fromJSON(c.obj)));});
 $('#doImp').addEventListener('click',()=>doImport($('#raw').value));
-$('#rawFile').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;const tx=await f.text();$('#raw').value=tx.length>20000?tx.slice(0,20000)+'\n…':tx;doImport(tx);});
+$('#rawFile').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;if(f.size>64*1024*1024){$('#impMsg').textContent='64MiB 이하의 백업 파일을 선택하세요.';return;}const tx=await f.text();$('#raw').value=tx.length>20000?tx.slice(0,20000)+'\n…':tx;doImport(tx);});
 
 /* data box */
 function browserSave(filename,data){const blob=data instanceof Blob?data:new Blob([data],{type:'application/json;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);}
@@ -2276,7 +2293,25 @@ let rs=0;$('#reset').addEventListener('click',e=>{const b=e.currentTarget;if(!rs
 
 /* ---------- export ---------- */
 let h2c=null;
-function loadH2C(){if(window.html2canvas)return Promise.resolve();return h2c||(h2c=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';sc.onload=res;sc.onerror=()=>{h2c=null;rej(new Error('load'));};document.head.appendChild(sc);}));}
+function loadH2C(){if(window.html2canvas)return Promise.resolve();return h2c||(h2c=new Promise((res,rej)=>{const sc=document.createElement('script');let done=false;const stop=(ok)=>{if(done)return;done=true;clearTimeout(timer);if(ok&&typeof window.html2canvas==='function')res();else{sc.remove();h2c=null;rej(new Error('load'));}};const timer=setTimeout(()=>stop(false),3500);sc.src='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';sc.integrity='sha512-BNaRQnYJYiPSqHHDb58B0yaPfCu+Wgds8Gp/gU33kqBtgNS4tSPHuGibyoeqMV/TJlSKda6FXzoEyYGjTe+vXA==';sc.crossOrigin='anonymous';sc.referrerPolicy='no-referrer';sc.onload=()=>stop(true);sc.onerror=()=>stop(false);document.head.appendChild(sc);}));}
+const wait8863=(promise,ms)=>Promise.race([promise,new Promise((_,reject)=>setTimeout(()=>reject(new Error('timeout')),ms))]);
+function fonts8863(){return document.fonts?.ready?wait8863(document.fonts.ready,1800).catch(()=>{}):Promise.resolve();}
+async function nativeSheet8863(el,scale){
+ const w=Math.ceil(el.offsetWidth),h=Math.ceil(el.offsetHeight);if(!w||!h)throw Error('empty');
+ const ns='http://www.w3.org/1999/xhtml',wrap=document.createElementNS(ns,'div');wrap.setAttribute('style',`width:${w}px;height:${h}px;overflow:hidden;box-sizing:border-box;`);
+ const css=document.createElementNS(ns,'style');css.textContent=[...document.querySelectorAll('style')].map(x=>x.textContent).join('\n')+'\n*{animation:none!important;transition:none!important}';wrap.append(css);
+ const copy=el.cloneNode(true);copy.style.margin='0';copy.style.transform='none';copy.style.width=w+'px';copy.querySelectorAll('script,iframe,object,embed,link').forEach(x=>x.remove());
+ // Sheet templates generate escaped text, trusted markup and raster data URLs only.
+ for(const n of [copy,...copy.querySelectorAll('*')]){for(const a of [...n.attributes])if(/^on/i.test(a.name)||((a.localName==='href'||a.localName==='src')&&!/^(#|data:image\/(?:png|jpeg|webp|gif|bmp|avif);base64,)/i.test(a.value)))n.removeAttribute(a.name);}
+ wrap.append(copy);
+ const xml=new XMLSerializer().serializeToString(wrap);const ow=Math.max(1,Math.round(w*scale)),oh=Math.max(1,Math.round(h*scale));
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${ow}" height="${oh}" viewBox="0 0 ${w} ${h}"><foreignObject width="${w}" height="${h}">${xml}</foreignObject></svg>`;
+ const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);await wait8863(img.decode(),7000);
+ const canvas=document.createElement('canvas');canvas.width=ow;canvas.height=oh;const ctx=canvas.getContext('2d');if(!ctx)throw Error('canvas');ctx.drawImage(img,0,0,ow,oh);
+ // A browser that does not support foreignObject in images may return a transparent image instead of an error.
+ const probes=[[0,0],[ow>>1,oh>>1],[ow-1,oh-1],[ow>>1,Math.min(20,oh-1)]];if(probes.every(([x,y])=>ctx.getImageData(x,y,1,1).data[3]===0))throw Error('native blank');return canvas;
+}
+
 const mod=$('#mod');let BLOB=null,URLX='';
 function openMod(){mod.classList.add('on');$('#modX').focus();}
 function closeMod(){mod.classList.remove('on');if(URLX){URL.revokeObjectURL(URLX);URLX='';}BLOB=null;$('#go').focus();}
@@ -2288,16 +2323,14 @@ $('#go').addEventListener('click',async()=>{
  $('#modImg').textContent='이미지를 만드는 중…';openMod();
  const y=window.scrollY;let holder=null;
  try{
-  await loadH2C();
-  if(document.fonts&&document.fonts.ready)await document.fonts.ready;
-  await makeVariants();
+  save();await fonts8863();await wait8863(makeVariants(),5000).catch(()=>{});
   holder=document.createElement('div');holder.className='cap';holder.innerHTML=sheetHTML();document.body.appendChild(holder);
-  const el=holder.firstElementChild;
-  if(document.fonts&&document.fonts.ready)await document.fonts.ready;
-  window.scrollTo(0,0);
-  const want=$('#hi').checked?2:1,scale=Math.max(1,Math.min(want,15000/el.offsetHeight));
-  const canvas=await window.html2canvas(el,{scale,backgroundColor:null,useCORS:true,logging:false});
-  BLOB=await new Promise(r=>canvas.toBlob(r,'image/png'));
+  const el=holder.firstElementChild;await fonts8863();
+  const w=el.offsetWidth,h=el.offsetHeight;if(!w||!h)throw Error('empty');
+  const want=$('#hi').checked?2:1,scale=Math.min(want,8192/w,8192/h,Math.sqrt(16000000/(w*h)));
+  if(scale<=0)throw Error('size');
+  let canvas;try{await loadH2C();canvas=await wait8863(window.html2canvas(el,{scale,backgroundColor:null,useCORS:true,logging:false,imageTimeout:4000}),15000);}catch{canvas=await nativeSheet8863(el,scale);$('#modMsg').textContent='브라우저 내장 변환으로 저장했어요. 외부 글꼴은 기본 글꼴로 대체될 수 있어요.';}
+  try{BLOB=await new Promise(r=>canvas.toBlob(r,'image/png'));}catch{canvas=await nativeSheet8863(el,scale);BLOB=await new Promise(r=>canvas.toBlob(r,'image/png'));}
   if(!BLOB)throw new Error('blob');
   URLX=URL.createObjectURL(BLOB);
   $('#modImg').innerHTML=`<img alt="완성된 시트 이미지" src="${URLX}">`;
@@ -2329,9 +2362,11 @@ try{
   }
  }
 }catch(e){$('#impMsg').textContent='문서를 자동으로 가져오지 못했어요. 파일 또는 복사한 내용으로 불러와 주세요.';}
-$('#wikiBack').addEventListener('click',e=>{if(document.referrer){try{const u=new URL(document.referrer);if(u.origin===location.origin&&(u.pathname.endsWith('/index.html')||u.pathname.endsWith('/'))){e.preventDefault();save();history.back();}}catch{}}});
+$('#wikiBack').addEventListener('click',e=>{e.preventDefault();save();let hash='#home';try{const v=JSON.parse(sessionStorage.getItem('ocwiki-sheet-return-v2')||'null');sessionStorage.removeItem('ocwiki-sheet-return-v2');if(v&&typeof v.hash==='string'&&/^#(?:home|doc\/[A-Za-z0-9_-]{1,128}|guide)$/.test(v.hash))hash=v.hash;}catch{}location.assign(new URL('index.html'+hash,location.href).href);});
+window.addEventListener('pagehide',()=>{try{save()}catch{}});
 /* ---------- start ---------- */
 chips();fields();lists();render();if(handed){save();$('#impMsg').textContent=summary(S)+' · 위키 문서에서 가져왔어요.';}
+try{const note=sessionStorage.getItem('ocwiki-sheet-import-note-v2');if(note){sessionStorage.removeItem('ocwiki-sheet-import-note-v2');$('#impMsg').textContent=note;}}catch{}
 makeVariants().then(render);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
 }
