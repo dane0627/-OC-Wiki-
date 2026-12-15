@@ -104,6 +104,7 @@ textarea{resize:vertical;line-height:1.5}
  .tgrp{writing-mode:horizontal-tb;flex-basis:100%;letter-spacing:.1em;padding:4px 0 0}
 }
 </style>
+<p id="sheetBoot8864" role="status" style="margin:12px 16px;padding:10px;border:1px solid var(--ln);border-radius:8px;color:var(--mut)">시트 제작기를 준비하고 있어요. 화면이 계속 멈춰 있다면 새로고침하거나 일반 브라우저에서 열어 주세요.</p>
 <div class="app">
 <section class="pv" aria-label="미리보기">
  <header class="top"><a href="./index.html#home" id="wikiBack" style="display:inline-block;margin-bottom:10px;color:var(--acc);font-weight:700;text-decoration:none">← 자캐위키로 돌아가기</a><h1>자캐위키 시트 메이커</h1><p>위키 문서 내용을 붙여넣고 틀을 고르면 시트 이미지가 돼요. <button type="button" class="jump" id="jump">위키 내용 붙여넣기 ↓</button></p></header>
@@ -209,7 +210,7 @@ textarea{resize:vertical;line-height:1.5}
 <div class="modal" id="mod" role="dialog" aria-modal="true" aria-labelledby="modT"><div class="mc">
  <div class="mh"><span id="modT">시트 이미지</span><button type="button" id="modX" aria-label="닫기">✕</button></div>
  <div class="mi" id="modImg"></div>
- <div class="mf"><p class="hint" id="modHint">이미지를 길게 눌러 저장할 수도 있어요.</p><div class="row"><button class="btn pri" id="modSave" type="button" hidden>PNG 파일로 저장</button></div><p class="msg" id="modMsg" role="status"></p></div>
+ <div class="mf"><p class="hint" id="modHint">이미지를 길게 눌러 저장할 수도 있어요.</p><div class="row"><button class="btn pri" id="modSave" type="button" hidden>PNG 파일로 저장</button><button class="btn" id="modShare8864" type="button" hidden>이미지 공유 / 저장</button></div><p class="msg" id="modMsg" role="status"></p></div>
 </div></div>
 
 <style>
@@ -1093,6 +1094,7 @@ textarea{resize:vertical;line-height:1.5}
 {
 /* ---------- helpers ---------- */
 const $=s=>document.querySelector(s);
+window.addEventListener('error',()=>{const b=$('#sheetBoot8864');if(b&&!b.hidden)b.textContent='시트 초기화에 문제가 생겼어요. 대문의 다른 열기 방식으로 다시 시도해 주세요.';});
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const cl=v=>Math.max(0,Math.min(100,+v||0));
 const pad=n=>String(n).padStart(2,'0');
@@ -2104,6 +2106,11 @@ let MODE=sg(LM)==='comm'?'comm':'sheet';
 let TPC=TPLC.some(t=>t.id===sg(LTC))?sg(LTC):'form';
 let C;try{C=Object.assign(cblank(),JSON.parse(sg(LC)||'null')||csample());}catch(e){C=csample();}
 for(const k of ['info','secs','rels','stats','colors','touch','tags','likes','dislikes','tmi','quotes'])if(!Array.isArray(S[k]))S[k]=[];else S[k]=S[k].filter(x=>x!==null&&x!==undefined&&(typeof x==='object'||typeof x==='string'||typeof x==='number'));for(const k of ['info','secs','rels','stats','colors','touch'])S[k]=S[k].filter(x=>x&&typeof x==='object'&&!Array.isArray(x));S.img=raster(S.img);C.img2=raster(C.img2);for(const k of ['must','ng','refs'])if(!Array.isArray(C[k]))C[k]=typeof C[k]==='string'?C[k].split('\n'):[];
+const sheetText8864=v=>typeof v==='string'?v:typeof v==='number'||typeof v==='boolean'?String(v):'';
+for(const k of ['name','alt','quote','credit','updated'])S[k]=sheetText8864(S[k]);
+for(const k of ['tags','likes','dislikes','tmi','quotes'])S[k]=S[k].map(sheetText8864).filter(Boolean);
+for(const [k,keys] of Object.entries({info:['k','v'],secs:['t','b'],rels:['n','r','d'],stats:['k'],colors:['k','v'],touch:['k','v']}))S[k]=S[k].map(x=>{const y={...x};for(const f of keys)y[f]=sheetText8864(y[f]);if(k==='stats')y.v=Math.max(0,Math.min(100,Number(y.v)||0));if(k==='secs')y.lv=Number(y.lv)===2?2:1;return y});
+for(const k of ['must','ng','refs'])C[k]=C[k].map(sheetText8864).filter(Boolean);for(const k of ['artist','who','contact','type','bg','use','open','due','budget','pay','mood','pose','memo'])C[k]=sheetText8864(C[k]);
 
 /* ---------- image variants ---------- */
 function loadImg(src){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=src;});}
@@ -2293,7 +2300,7 @@ let rs=0;$('#reset').addEventListener('click',e=>{const b=e.currentTarget;if(!rs
 
 /* ---------- export ---------- */
 let h2c=null;
-function loadH2C(){if(window.html2canvas)return Promise.resolve();return h2c||(h2c=new Promise((res,rej)=>{const sc=document.createElement('script');let done=false;const stop=(ok)=>{if(done)return;done=true;clearTimeout(timer);if(ok&&typeof window.html2canvas==='function')res();else{sc.remove();h2c=null;rej(new Error('load'));}};const timer=setTimeout(()=>stop(false),3500);sc.src='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';sc.integrity='sha512-BNaRQnYJYiPSqHHDb58B0yaPfCu+Wgds8Gp/gU33kqBtgNS4tSPHuGibyoeqMV/TJlSKda6FXzoEyYGjTe+vXA==';sc.crossOrigin='anonymous';sc.referrerPolicy='no-referrer';sc.onload=()=>stop(true);sc.onerror=()=>stop(false);document.head.appendChild(sc);}));}
+function loadH2C(){if(window.html2canvas)return Promise.resolve();return h2c||(h2c=new Promise((res,rej)=>{const sc=document.createElement('script');let done=false;const stop=(ok)=>{if(done)return;done=true;clearTimeout(timer);if(ok&&typeof window.html2canvas==='function')res();else{sc.remove();h2c=null;rej(new Error('load'));}};const timer=setTimeout(()=>stop(false),8000);sc.src='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';sc.integrity='sha512-BNaRQnYJYiPSqHHDb58B0yaPfCu+Wgds8Gp/gU33kqBtgNS4tSPHuGibyoeqMV/TJlSKda6FXzoEyYGjTe+vXA==';sc.crossOrigin='anonymous';sc.referrerPolicy='no-referrer';sc.onload=()=>stop(true);sc.onerror=()=>stop(false);document.head.appendChild(sc);}));}
 const wait8863=(promise,ms)=>Promise.race([promise,new Promise((_,reject)=>setTimeout(()=>reject(new Error('timeout')),ms))]);
 function fonts8863(){return document.fonts?.ready?wait8863(document.fonts.ready,1800).catch(()=>{}):Promise.resolve();}
 async function nativeSheet8863(el,scale){
@@ -2320,7 +2327,7 @@ mod.addEventListener('click',e=>{if(e.target===mod)closeMod();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&mod.classList.contains('on'))closeMod();});
 $('#go').addEventListener('click',async()=>{
  const go=$('#go');go.disabled=true;$('#modMsg').textContent='';$('#modSave').hidden=true;$('#modHint').hidden=true;
- $('#modImg').textContent='이미지를 만드는 중…';openMod();
+ $('#modImg').textContent='이미지를 만드는 중…';$('#modShare8864').hidden=true;openMod();
  const y=window.scrollY;let holder=null;
  try{
   save();await fonts8863();await wait8863(makeVariants(),5000).catch(()=>{});
@@ -2335,7 +2342,7 @@ $('#go').addEventListener('click',async()=>{
   URLX=URL.createObjectURL(BLOB);
   $('#modImg').innerHTML=`<img alt="완성된 시트 이미지" src="${URLX}">`;
   $('#modT').textContent=`${S.name||'시트'} · ${canvas.width}×${canvas.height}`;
-  $('#modHint').hidden=false;$('#modSave').hidden=!DL;
+  $('#modHint').hidden=false;$('#modSave').hidden=!DL;try{const f=new File([BLOB],fname('png'),{type:'image/png'});$('#modShare8864').hidden=!(navigator.share&&navigator.canShare&&navigator.canShare({files:[f]}));}catch{}
  }catch(e){
   $('#modImg').textContent='이미지를 만들지 못했어요.';
   $('#modMsg').textContent=e&&e.message==='load'?'이미지 변환 도구를 불러오지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.':'잠시 뒤 다시 시도해 주세요. 시트가 아주 길면 “2배 화질”을 끄면 나아져요.';
@@ -2346,6 +2353,8 @@ $('#modSave').addEventListener('click',async()=>{
  try{await DL.save({filename:fname('png'),data:BLOB});$('#modMsg').textContent='저장했어요.';}
  catch(e){const c=e&&e.code;$('#modMsg').textContent=c==='declined'?'저장을 취소했어요.':c==='host_unavailable'?'이 앱에서는 파일 저장이 안 돼요. 이미지를 길게 눌러 저장하거나 브라우저에서 열어 주세요.':c==='rate_limited'?'잠시 뒤 다시 눌러 주세요.':'파일 저장이 안 돼요. 이미지를 길게 눌러 저장해 주세요.';if(c==='host_unavailable'||c==='unavailable')$('#modSave').hidden=true;}
 });
+
+$('#modShare8864').addEventListener('click',async()=>{if(!BLOB)return;try{const f=new File([BLOB],fname('png'),{type:'image/png'});await navigator.share({files:[f]});}catch(e){if(e.name!=='AbortError')$('#modMsg').textContent='공유가 지원되지 않아요. PNG 파일로 저장하거나 이미지를 길게 눌러 주세요.';}});
 
 /* ---------- OC WIKI direct import ---------- */
 let handed=false;
@@ -2362,13 +2371,15 @@ try{
   }
  }
 }catch(e){$('#impMsg').textContent='문서를 자동으로 가져오지 못했어요. 파일 또는 복사한 내용으로 불러와 주세요.';}
-$('#wikiBack').addEventListener('click',e=>{e.preventDefault();save();let hash='#home';try{const v=JSON.parse(sessionStorage.getItem('ocwiki-sheet-return-v2')||'null');sessionStorage.removeItem('ocwiki-sheet-return-v2');if(v&&typeof v.hash==='string'&&/^#(?:home|doc\/[A-Za-z0-9_-]{1,128}|guide)$/.test(v.hash))hash=v.hash;}catch{}location.assign(new URL('index.html'+hash,location.href).href);});
+window.ocSheetSave8864=()=>save();
+$('#wikiBack').addEventListener('click',e=>{e.preventDefault();save();if(window.parent!==window){try{if(typeof window.parent.ocCloseSheetMaker8864==='function'){window.parent.ocCloseSheetMaker8864();return;}}catch{}}let hash='#home';try{const v=JSON.parse(sessionStorage.getItem('ocwiki-sheet-return-v2')||'null');sessionStorage.removeItem('ocwiki-sheet-return-v2');if(v&&typeof v.hash==='string'&&/^#(?:home|doc\/[A-Za-z0-9_-]{1,128}|guide)$/.test(v.hash))hash=v.hash;}catch{}location.assign(new URL('index.html'+hash,location.href).href);});
 window.addEventListener('pagehide',()=>{try{save()}catch{}});
 /* ---------- start ---------- */
 chips();fields();lists();render();if(handed){save();$('#impMsg').textContent=summary(S)+' · 위키 문서에서 가져왔어요.';}
 try{const note=sessionStorage.getItem('ocwiki-sheet-import-note-v2');if(note){sessionStorage.removeItem('ocwiki-sheet-import-note-v2');$('#impMsg').textContent=note;}}catch{}
-makeVariants().then(render);
+makeVariants().then(render).catch(()=>{});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
+$('#sheetBoot8864').hidden=true;window.ocSheetReady8864=true;try{if(window.parent!==window&&typeof window.parent.ocSheetReady8864==='function')window.parent.ocSheetReady8864(window);}catch{}
 }
 </script>
 </body>

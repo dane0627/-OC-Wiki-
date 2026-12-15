@@ -35,11 +35,15 @@ for filename, paths in [('index.html', ['/', '/index', '/index.html']), ('admin.
     parser = ScriptCollector()
     parser.feed((ROOT / filename).read_text(encoding='utf-8'))
     hashes = ["'sha256-" + b64encode(sha256(script.encode('utf-8')).digest()).decode() + "'" for script in parser.scripts]
+    if filename == 'index.html':
+        maker = ScriptCollector()
+        maker.feed((ROOT / 'sheet-maker.html').read_text(encoding='utf-8'))
+        hashes += ["'sha256-" + b64encode(sha256(script.encode('utf-8')).digest()).decode() + "'" for script in maker.scripts]
     if not hashes:
         raise RuntimeError('No scripts: ' + filename)
     policy = 'script-src ' + ' '.join(hashes)
     if filename == 'index.html':
-        policy += " https://static.cloudflareinsights.com https://pagead2.googlesyndication.com; worker-src 'self' blob:;"
+        policy += " https://static.cloudflareinsights.com https://pagead2.googlesyndication.com https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js; worker-src 'self' blob:;"
     elif filename == 'sheet-maker.html':
         policy += ' https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js;'
     else:
