@@ -2342,7 +2342,7 @@ $('#go').addEventListener('click',async()=>{
   URLX=URL.createObjectURL(BLOB);
   $('#modImg').innerHTML=`<img alt="완성된 시트 이미지" src="${URLX}">`;
   $('#modT').textContent=`${S.name||'시트'} · ${canvas.width}×${canvas.height}`;
-  $('#modHint').hidden=false;$('#modSave').hidden=!DL;try{const f=new File([BLOB],fname('png'),{type:'image/png'});$('#modShare8864').hidden=!(navigator.share&&navigator.canShare&&navigator.canShare({files:[f]}));}catch{}
+  window.ocTrack8866?.('sheet_generate');if(MODE==='comm')window.ocTrack8866?.('commission_open');$('#modHint').hidden=false;$('#modSave').hidden=!DL;try{const f=new File([BLOB],fname('png'),{type:'image/png'});$('#modShare8864').hidden=!(navigator.share&&navigator.canShare&&navigator.canShare({files:[f]}));}catch{}
  }catch(e){
   $('#modImg').textContent='이미지를 만들지 못했어요.';
   $('#modMsg').textContent=e&&e.message==='load'?'이미지 변환 도구를 불러오지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.':'잠시 뒤 다시 시도해 주세요. 시트가 아주 길면 “2배 화질”을 끄면 나아져요.';
@@ -2350,7 +2350,7 @@ $('#go').addEventListener('click',async()=>{
 });
 $('#modSave').addEventListener('click',async()=>{
  if(!DL||!BLOB)return;
- try{await DL.save({filename:fname('png'),data:BLOB});$('#modMsg').textContent='저장했어요.';}
+ try{await DL.save({filename:fname('png'),data:BLOB});window.ocTrack8866?.('sheet_download');$('#modMsg').textContent='저장했어요.';}
  catch(e){const c=e&&e.code;$('#modMsg').textContent=c==='declined'?'저장을 취소했어요.':c==='host_unavailable'?'이 앱에서는 파일 저장이 안 돼요. 이미지를 길게 눌러 저장하거나 브라우저에서 열어 주세요.':c==='rate_limited'?'잠시 뒤 다시 눌러 주세요.':'파일 저장이 안 돼요. 이미지를 길게 눌러 저장해 주세요.';if(c==='host_unavailable'||c==='unavailable')$('#modSave').hidden=true;}
 });
 
@@ -2388,6 +2388,38 @@ const map=new Map(pairs.map(r=>[r[0],r[locale==='ja'?2:1]]));function paint(){fo
 let pending=false;const mo=new MutationObserver(()=>{if(pending)return;pending=true;queueMicrotask(()=>{pending=false;paint()})});mo.observe(document.body,{subtree:true,childList:true,characterData:true});paint();})();
 
 }
+</script>
+<script>
+(()=>{'use strict';
+// Daily rotating browser identifier; no user IDs, document IDs, text, search terms or URLs are sent.
+const host='oc-wiki-a4c.pages.dev',opt='ocwiki-analytics-optout8849',key='ocwiki-analytics-day8849';
+if(location.hostname!==host||document.getElementById('ocwiki-portable87'))return;
+const isSheet=document.querySelector('#go')&&document.querySelector('#modImg');
+if(window.top!==window.self){try{if(isSheet&&typeof parent.ocTrack8866==='function'){window.ocTrack8866=k=>parent.ocTrack8866(k);for(const t of ['pointerdown','keydown','input','touchstart','wheel'])window.addEventListener(t,e=>{if(e.isTrusted)parent.ocActivityTouch8866?.()},{passive:true,capture:true});}}catch{}return;}
+const allowed=new Set('page_home page_doc page_public page_search page_editor page_manage page_account page_shop page_board page_guide page_team page_group doc_create doc_edit team_save group_save sheet_open sheet_generate sheet_download backup_json backup_html import_open share_open relation_open effect_open stats_open image_add google_start signup_start purchase_start seo_publish profile_open translate_open commission_open'.split(' '));
+const endpoint='https://ylqcghzzdyndqkuayguz.supabase.co/rest/v1/rpc/oc_activity8866';
+let day='',events={},visible=0,active=0,last=performance.now(),touch=-Infinity,prevRoute='',busy=false,wasVisible=document.visibilityState==='visible';
+const dayNow=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+const blocked=()=>{try{return navigator.globalPrivacyControl===true||navigator.doNotTrack==='1'||window.doNotTrack==='1'||localStorage.getItem(opt)==='1'}catch{return true}};
+function clear(){events={};visible=active=0;}
+function rollover(){const d=dayNow();if(day!==d){day=d;clear();prevRoute='';}return d;}
+function tick(){const now=performance.now(),elapsed=Math.min(15,Math.max(0,(now-last)/1000));last=now;rollover();if(blocked()){clear();wasVisible=document.visibilityState==='visible';return;}if(wasVisible){visible+=elapsed;if(now-touch<=90000)active+=elapsed;}wasVisible=document.visibilityState==='visible';}
+window.ocTrack8866=k=>{if(!allowed.has(k)||blocked())return;rollover();events[k]=Math.min(120,(events[k]||0)+1);};
+window.ocActivityTouch8866=()=>{if(!blocked())touch=performance.now()};
+function trackRoute(){if(isSheet||blocked())return;let h=location.hash||'#home';if(h===prevRoute)return;prevRoute=h;const route=h.slice(1).split('/')[0];const m={home:'page_home',doc:'page_doc',public:'page_public',community:'page_public',servers88:'page_public',search:'page_search',edit:'page_editor',new:'page_editor',create:'page_editor',manage:'page_manage',cloud:'page_account',account88:'page_account',board8834:'page_board',guide:'page_guide',team8814:'page_team',groups:'page_group',group8861:'page_group'};if(m[route])window.ocTrack8866(m[route]);}
+function flush(){tick();if(busy||blocked()||!navigator.onLine)return;const vs=Math.min(240,Math.floor(visible)),ac=Math.min(vs,Math.floor(active));if(!vs&&!Object.keys(events).length)return;let state;try{state=JSON.parse(localStorage.getItem(key)||'null');if(!state||state.day!==day||!state.id){state={day,id:crypto.randomUUID(),sent:false};localStorage.setItem(key,JSON.stringify(state));}}catch{return;}
+const payload={day,visitor:state.id,batch:crypto.randomUUID(),visible:vs,active:ac,events};clear();busy=true;
+// One best-effort batch; no unbounded retry queue or activity history stored on the device.
+fetch(endpoint,{method:'POST',headers:{apikey:'sb_publishable_MwoQ6TvJUCJpS2e82JguCw_y-J_XIKi','Content-Type':'application/json'},body:JSON.stringify({p:payload}),credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',keepalive:true,signal:AbortSignal.timeout(12000)}).catch(()=>{}).finally(()=>{busy=false;});}
+for(const t of ['pointerdown','keydown','input','touchstart','wheel'])window.addEventListener(t,e=>{if(e.isTrusted)window.ocActivityTouch8866()},{passive:true,capture:true});
+document.addEventListener('click',e=>{if(!e.isTrusted||blocked())return;const b=e.target.closest?.('button,a,input');if(!b)return;if(b.id==='importBtn')window.ocTrack8866('import_open');if(b.id==='clsignup')window.ocTrack8866('signup_start');},true);
+document.addEventListener('submit',e=>{if(e.isTrusted&&e.target.id==='signup88')window.ocTrack8866('signup_start')},true);
+document.addEventListener('change',e=>{if(e.isTrusted&&e.target.matches?.('#portraitFile,input[type=file][accept*="image"]')&&e.target.files?.length)window.ocTrack8866('image_add')},true);
+rollover();if(isSheet)window.ocTrack8866('sheet_open');else trackRoute();window.addEventListener('hashchange',trackRoute);setInterval(tick,10000);setInterval(flush,180000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flush();else{tick();trackRoute();}});window.addEventListener('pagehide',flush);window.addEventListener('storage',e=>{if(e.key===opt&&blocked())clear()});
+// Reuse the existing site-wide opt-out. Standalone maker has its own accessible toggle.
+if(isSheet){const b=document.createElement('button');b.type='button';b.className='btn';b.style.cssText='display:block;margin:16px auto;font-size:12px';function paint(){b.textContent=blocked()?'이용 통계 꺼짐 · 켜기':'이용 통계 끄기 / Turn off usage statistics';}b.onclick=()=>{try{if(navigator.globalPrivacyControl===true||navigator.doNotTrack==='1'||window.doNotTrack==='1')return;if(localStorage.getItem(opt)==='1')localStorage.removeItem(opt);else{localStorage.setItem(opt,'1');clear();}paint()}catch{}};document.body.append(b);paint();}
+})();
+
 </script>
 </body>
 </html>

@@ -2,7 +2,7 @@
 const ROOT='https://ylqcghzzdyndqkuayguz.supabase.co';
 const KEY='sb_publishable_MwoQ6TvJUCJpS2e82JguCw_y-J_XIKi';
 const HOST='oc-wiki-a4c.pages.dev', COOKIE_PATH='/api/admin-session';
-const rpc=new Set(['oc_operator8844','oc_analytics8849','oc_release8846_admin','oc_support8855']);
+const rpc=new Set(['oc_operator8844','oc_analytics8849','oc_release8846_admin','oc_support8855','oc_activity_admin8866']);
 const cookie=(k,v,age)=>`${k}=${encodeURIComponent(v)}; Path=${COOKIE_PATH}; Max-Age=${age}; Secure; HttpOnly; SameSite=Strict`;
 const reply=(value,status=200,cookies=[])=>{const h=new Headers({'Content-Type':'application/json','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});for(const c of cookies)h.append('Set-Cookie',c);return new Response(JSON.stringify(value),{status,headers:h})};
 const clear=()=>[cookie('oc_admin_at','',0),cookie('oc_admin_rt','',0)];
