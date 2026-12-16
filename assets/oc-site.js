@@ -1,0 +1,2 @@
+/* Guide-only UI. No advertising SDK, tracking, or app route hooks. */
+(()=>{'use strict';const q=document.getElementById('guide-search'),e=document.getElementById('guide-search-empty'),cards=[...document.querySelectorAll('#guide-cards .card')];if(!q||!e)return;q.addEventListener('input',()=>{const terms=q.value.trim().toLocaleLowerCase().split(/\s+/);let n=0;for(const c of cards){const match=terms.every(t=>c.textContent.toLocaleLowerCase().includes(t));c.hidden=!match;if(match)n++}e.hidden=n!==0})})();
