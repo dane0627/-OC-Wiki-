@@ -1,1 +1,13 @@
-{"version":1,"include":["/api/admin-session","/api/visit","/w","/w/*","/sitemap.xml"],"exclude":[]}
+{
+  "version": 1,
+  "include": [
+    "/api/admin-session",
+    "/api/visit",
+    "/preview",
+    "/preview/",
+    "/w",
+    "/w/*",
+    "/sitemap.xml"
+  ],
+  "exclude": []
+}
