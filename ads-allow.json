@@ -1,5 +1,4 @@
 {
   "enabled": false,
-  "wikis": [],
-  "note": "Guide does not load AdSense or modify app creator ads."
+  "allowed": []
 }
