@@ -104,6 +104,33 @@
     }
     paintFollowButtons()
   }
+  // Only remember wikis confirmed in the public catalog. Never store link-only/private share keys.
+  const publicRecents=()=>{const a=read("publicRecent",[]);return Array.isArray(a)?a.filter(uuid).slice(0,5):[]};
+  if(window.ocRelease8846?.snapshot){
+    const original=window.ocRelease8846.snapshot;
+    window.ocRelease8846.snapshot=function(main,p,token,d){
+      const result=original.apply(this,arguments);
+      const match=/^s([0-9a-f-]{36})\.([A-Za-z0-9_-]{43})$/i.exec(token||"");
+      if(!match||!uuid(match[1])||!main.querySelector(".dochead,h1")||main.querySelector("[data-comments8834][hidden]"))return result;
+      const id=match[1],key=match[2],scope=scoped("publicRecent");
+      statuses([id]).then(rows=>{
+        if(scope!==scoped("publicRecent")||route()[0]!=="snapshot"||route()[1]!==token||!main.isConnected)return;
+        const w=rows.find(r=>r.id===id&&r.key===key&&publicURL(r));if(!w)return;
+        write("publicRecent",[id,...publicRecents().filter(x=>x!==id)].slice(0,5));
+        if(!main.querySelector("[data-follow8868]")){
+          const b=B("",()=>toggleFollow(id,b));b.dataset.follow8868=id;
+          const bar=E("div",undefined,"tools");bar.append(b);(main.querySelector(".dochead")||main.querySelector("h1"))?.after(bar);paintFollowButtons();
+        }
+      }).catch(()=>{});
+      return result;
+    };
+  }
+  function recentPublicPanel(p){
+    const ids=publicRecents();if(!ids.length)return;
+    const c=section(p,tr("최근 열람한 공개 위키","Recently viewed public wikis","最近閲覧した公開Wiki"));
+    const scope=scoped("publicRecent");let list=E("div");c.append(list);
+    statuses(ids).then(rows=>{if(!c.isConnected||scope!==scoped("publicRecent"))return;const shown=ids.map(id=>rows.find(x=>x.id===id)).filter(x=>publicURL(x));if(!shown.length){c.remove();return}for(const x of shown){const line=E("div",undefined,"listrow");line.append(A(x.title,publicURL(x)));list.append(line)}}).catch(()=>{if(c.isConnected)c.remove()});
+  }
   function followPanel(p){
     let panel=section(p,tr("관심 위키 · 새 소식","Following · Updates","購読ウィキ・新着情報")), list=E("div"), st=E("p","","help");panel.append(st,list);
     const bar=tools(panel);bar.append(B(tr("공개 위키 탐색","Explore public wikis","公開ウィキを探す"),()=>navigate("community")));
@@ -148,6 +175,7 @@
     const date=new Date(day()+"T00:00:00Z");let months=[];for(let i=5;i>=0;i--){let x=new Date(Date.UTC(date.getUTCFullYear(),date.getUTCMonth()-i,1)).toISOString().slice(0,7);months.push([x,docs.filter(d=>String(d.updated||"").slice(0,7)===x).length])}
     let max=Math.max(1,...months.map(v=>v[1]));for(const [month,n] of months){let row=E("div");row.style.cssText="display:grid;grid-template-columns:76px 1fr 26px;align-items:center;gap:8px;margin:5px 0";let track=E("div");track.style.cssText="background:var(--line,#ddd);height:10px;border-radius:5px;overflow:hidden";let fill=E("div");fill.style.cssText="height:100%;background:#418f85;width:"+(100*n/max)+"%";track.append(fill);row.append(E("small",month),track,E("small",n));stats.append(row)}
     followPanel(host);
+    recentPublicPanel(host);
     const collab=section(host,tr("친구와 함께 창작","Create with friends","友達と共同創作"));note(collab,tr("공동 문서 작성과 참가자별 캐릭터·관계도 관리","Co-edit documents and manage group characters and relationships.","共同編集と参加者ごとのキャラクター・関係図管理"));tools(collab).append(B(tr("공동편집 작업공간","Shared workspace","共同編集"),()=>navigate("team8814"),true),B(tr("커뮤그룹","Community group","コミュグループ"),()=>navigate("groups")));
   }
   const oldHome=home;home=function(){let r=oldHome.apply(this,arguments);mountHome();return r};
