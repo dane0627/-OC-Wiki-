@@ -81,7 +81,7 @@
     if(!key)return [];
     let c=cache.get(key);if(!force&&c&&Date.now()-c.at<300000)return c.rows;
     if(pendingFetch.has(key))return pendingFetch.get(key);
-    const req=releaseFetch8846("/rest/v1/rpc/oc_follow_status8868",{p_ids:key.split(",")}).then(x=>{if(!x.ok||!Array.isArray(x.rows))throw Error("status");cache.set(key,{at:Date.now(),rows:x.rows});if(cache.size>20)cache.delete(cache.keys().next().value);return x.rows}).finally(()=>pendingFetch.delete(key));
+    const req=fetch(REGISTRY885+"/rest/v1/rpc/oc_follow_status8868",{method:"POST",headers:{apikey:REGISTRY_KEY885,"Content-Type":"application/json"},body:JSON.stringify({p_ids:key.split(",")}),credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer",signal:AbortSignal.timeout(10000)}).then(async r=>{if(!r.ok)throw Error("status");return r.json()}).then(x=>{if(!x.ok||!Array.isArray(x.rows))throw Error("status");cache.set(key,{at:Date.now(),rows:x.rows});if(cache.size>20)cache.delete(cache.keys().next().value);return x.rows}).finally(()=>pendingFetch.delete(key));
     pendingFetch.set(key,req);return req
   }
   const publicURL=r=>r&&uuid(r.id)&&/^[A-Za-z0-9_-]{43}$/.test(r.key||"")?"https://oc-wiki-a4c.pages.dev/?shared=1#snapshot/s"+r.id+"."+r.key:null;
@@ -132,7 +132,7 @@
   }
   function mountHome(){
     const m=root();if(!m||route()[0]!=="home"||m.querySelector("#retention8868")||!m.querySelector(".hero"))return;
-    const host=E("div");host.id="retention8868";host.className="retention8868";m.querySelector(".hero").after(host);
+    const host=E("div");host.id="retention8868";host.className="retention8868";host.dataset.locale=document.documentElement.lang;m.querySelector(".hero").after(host);
     const recent=section(host,tr("최근 작업 이어하기","Continue creating","最近の作業を続ける"));
     const sorted=[...db.docs].filter(d=>d.title).sort((a,b)=>String(b.updated||"").localeCompare(String(a.updated||""))).slice(0,4);
     const sd=savedDraft();if(sd?.draft)note(recent,tr("저장된 미완성 초안: ","Saved draft: ","保存済み下書き: ")+(sd.draft.title||tr("제목 없음","Untitled","無題")));
