@@ -1,10 +1,10 @@
 'use strict';
 const ROOT=new URL(self.registration.scope);
 const PREFIX='ocwiki-pwa:'+ROOT.pathname+':';
-const CACHE=PREFIX+'8.8.68-creator-retention';
+const CACHE=PREFIX+'8.8.69-click-recovery';
 const SHELL=new URL('index.html',ROOT).href;
 const MAKER=new URL('sheet-maker.html',ROOT).href;
-const STATIC=['retention-8868.js','manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable.png'].map(p=>new URL(p,ROOT).href);
+const STATIC=['manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable.png'].map(p=>new URL(p,ROOT).href);
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(CACHE);
  await cache.add(new Request(SHELL,{cache:'reload'}));
