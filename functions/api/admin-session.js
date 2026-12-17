@@ -2,7 +2,7 @@
 const ROOT='https://ylqcghzzdyndqkuayguz.supabase.co';
 const KEY='sb_publishable_MwoQ6TvJUCJpS2e82JguCw_y-J_XIKi';
 const HOST='oc-wiki-a4c.pages.dev', COOKIE_PATH='/api/admin-session';
-const rpc=new Set(['oc_operator8844','oc_analytics8849','oc_release8846_admin','oc_support8855','oc_activity_admin8866']);
+const rpc=new Set(['oc_operator8844','oc_analytics8849','oc_release8846_admin','oc_support8855','oc_activity_admin8866','oc_donor8890']);
 const cookie=(k,v,age)=>`${k}=${encodeURIComponent(v)}; Path=${COOKIE_PATH}; Max-Age=${age}; Secure; HttpOnly; SameSite=Strict`;
 const reply=(value,status=200,cookies=[])=>{const h=new Headers({'Content-Type':'application/json','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});for(const c of cookies)h.append('Set-Cookie',c);return new Response(JSON.stringify(value),{status,headers:h})};
 const clear=()=>[cookie('oc_admin_at','',0),cookie('oc_admin_rt','',0)];
@@ -20,5 +20,5 @@ if(!at)return reply({error:'로그인 필요'},401);
 if(p==='/auth/v1/user'&&m==='GET'){const r=await upstream(p,m,{},at);return reply(r.ok?{id:r.data.id,email:r.data.email,factors:r.data.factors||[]}:{error:'인증 실패'},r.status)}
 if(p==='/auth/v1/factors'&&m==='POST'){const check=await upstream('/rest/v1/rpc/oc_operator8844','POST',{p:{action:'stats'}},at);if(!check.ok)return reply({error:'운영자 권한 필요'},403);const r=await upstream(p,m,{factor_type:'totp',friendly_name:'OC WIKI 관리자'},at);return reply(r.ok?{id:r.data.id,totp:{secret:r.data.totp?.secret}}:{error:'인증 앱 등록 실패'},r.status)}
 if(/^\/auth\/v1\/factors\/[0-9a-f-]{36}\/(challenge|verify)$/.test(p)&&m==='POST'){const r=await upstream(p,m,p.endsWith('/verify')?{challenge_id:d.challenge_id,code:d.code}:{},at);return p.endsWith('/verify')?authReply(r):reply(r.ok?{id:r.data.id}:{error:'인증 실패'},r.status)}
-if(m==='POST'&&p.startsWith('/rest/v1/rpc/')&&rpc.has(p.slice('/rest/v1/rpc/'.length))){const r=await upstream(p,m,d,at);return reply(r.ok?r.data:{error:r.status===403?'관리자 권한 또는 2단계 인증 필요':'서버 요청 실패'},r.status)}
+if(m==='POST'&&p.startsWith('/rest/v1/rpc/')&&rpc.has(p.slice('/rest/v1/rpc/'.length))){if(p==='/rest/v1/rpc/oc_donor8890'&&!['rooms','grant','revoke','admin_read','admin_send'].includes(d?.p?.action))return reply({error:'invalid_action'},400);const r=await upstream(p,m,d,at);return reply(r.ok?r.data:{error:r.status===403?'관리자 권한 또는 2단계 인증 필요':'서버 요청 실패'},r.status)}
 return reply({error:'invalid_path'},404)}catch{return reply({error:'요청 처리 실패'},400)}}
