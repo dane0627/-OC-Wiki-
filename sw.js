@@ -1,7 +1,7 @@
 'use strict';
 const ROOT=new URL(self.registration.scope);
 const PREFIX='ocwiki-pwa:'+ROOT.pathname+':';
-const CACHE=PREFIX+'8.8.100-delete-confirm-sync';
+const CACHE=PREFIX+'8.8.101-durable-deletions';
 const SHELL=new URL('index.html',ROOT).href;
 const MAKER=new URL('sheet-maker.html',ROOT).href;
 const STATIC=['manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable.png'].map(p=>new URL(p,ROOT).href);
