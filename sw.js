@@ -1,7 +1,7 @@
 'use strict';
 const ROOT=new URL(self.registration.scope);
 const PREFIX='ocwiki-pwa:'+ROOT.pathname+':';
-const CACHE=PREFIX+'8.8.106-templates-sheetmaker';
+const CACHE=PREFIX+'8.8.107-workspace-recovery';
 const SHELL=new URL('index.html',ROOT).href;
 const MAKER=new URL('sheet-maker.html',ROOT).href;
 const TEMPLATES=new URL('wiki-templates.html',ROOT).href;
@@ -24,7 +24,7 @@ self.addEventListener('fetch',event=>{
  if(req.mode==='navigate'&&!url.search&&(url.pathname===ROOT.pathname||url.pathname===new URL(SHELL).pathname)){
   event.respondWith((async()=>{
    const cache=await caches.open(CACHE);
-   try{const response=await fetch(req,{cache:'no-cache'});if(response.ok&&!response.redirected&&response.headers.get('content-type')?.includes('text/html'))await cache.put(SHELL,response.clone()).catch(()=>{});return response;}
+   try{const response=await fetch(req,{cache:'no-cache'});if(response.ok&&!response.redirected&&response.headers.get('content-type')?.includes('text/html')){try{event.waitUntil(cache.put(SHELL,response.clone()).catch(()=>{}))}catch{}}return response;}
    catch{ return await cache.match(SHELL)||new Response('오프라인입니다. 인터넷 연결 후 다시 열어 주세요.',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}}); }
   })());
  }else if(req.mode==='navigate'&&!url.search&&(url.pathname===new URL(MAKER).pathname||url.pathname===new URL('sheet-maker',ROOT).pathname)){event.respondWith((async()=>{const cache=await caches.open(CACHE);try{const response=await fetch(req,{cache:'no-cache'});if(response.ok&&response.headers.get('content-type')?.includes('text/html'))await cache.put(MAKER,response.clone()).catch(()=>{});return response;}catch{return await cache.match(MAKER)||new Response('시트 메이커를 처음 열려면 인터넷에 연결해 주세요.',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}})}})());
