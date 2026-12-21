@@ -7,7 +7,16 @@
     "/preview/",
     "/w",
     "/w/*",
-    "/sitemap.xml"
+    "/sitemap.xml",
+    "/privacy.html",
+    "/privacy",
+    "/privacy/",
+    "/terms.html",
+    "/terms",
+    "/terms/",
+    "/account-deletion.html",
+    "/account-deletion",
+    "/account-deletion/"
   ],
   "exclude": []
 }
