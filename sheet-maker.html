@@ -210,7 +210,7 @@ textarea{resize:vertical;line-height:1.5}
 <div class="modal" id="mod" role="dialog" aria-modal="true" aria-labelledby="modT"><div class="mc">
  <div class="mh"><span id="modT">시트 이미지</span><button type="button" id="modX" aria-label="닫기">✕</button></div>
  <div class="mi" id="modImg"></div>
- <div class="mf"><p class="hint" id="modHint">이미지를 길게 눌러 저장할 수도 있어요.</p><div class="row"><button class="btn pri" id="modSave" type="button" hidden>PNG 파일로 저장</button><button class="btn" id="modShare8864" type="button" hidden>이미지 공유 / 저장</button></div><p class="msg" id="modMsg" role="status"></p></div>
+ <div class="mf"><p class="hint" id="modHint">이미지를 길게 눌러 저장할 수도 있어요.</p><div class="row"><button class="btn pri" id="modSave" type="button" hidden>PNG 파일로 저장</button><button class="btn" id="modShare8864" type="button" hidden>이미지 공유 / 저장</button><button class="btn pri" id="modWiki8915" type="button" hidden>공개위키에 공유</button></div><p class="msg" id="modMsg" role="status"></p></div>
 </div></div>
 
 <style>
@@ -2327,7 +2327,7 @@ mod.addEventListener('click',e=>{if(e.target===mod)closeMod();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&mod.classList.contains('on'))closeMod();});
 $('#go').addEventListener('click',async()=>{
  const go=$('#go');go.disabled=true;$('#modMsg').textContent='';$('#modSave').hidden=true;$('#modHint').hidden=true;
- $('#modImg').textContent='이미지를 만드는 중…';$('#modShare8864').hidden=true;openMod();
+ $('#modImg').textContent='이미지를 만드는 중…';$('#modShare8864').hidden=true;$('#modWiki8915').hidden=true;openMod();
  const y=window.scrollY;let holder=null;
  try{
   save();await fonts8863();await wait8863(makeVariants(),5000).catch(()=>{});
@@ -2342,7 +2342,7 @@ $('#go').addEventListener('click',async()=>{
   URLX=URL.createObjectURL(BLOB);
   $('#modImg').innerHTML=`<img alt="완성된 시트 이미지" src="${URLX}">`;
   $('#modT').textContent=`${S.name||'시트'} · ${canvas.width}×${canvas.height}`;
-  window.ocTrack8866?.('sheet_generate');if(MODE==='comm')window.ocTrack8866?.('commission_open');$('#modHint').hidden=false;$('#modSave').hidden=!DL;try{const f=new File([BLOB],fname('png'),{type:'image/png'});$('#modShare8864').hidden=!(navigator.share&&navigator.canShare&&navigator.canShare({files:[f]}));}catch{}
+  window.ocTrack8866?.('sheet_generate');if(MODE==='comm')window.ocTrack8866?.('commission_open');$('#modHint').hidden=false;$('#modWiki8915').hidden=false;$('#modSave').hidden=!DL;try{const f=new File([BLOB],fname('png'),{type:'image/png'});$('#modShare8864').hidden=!(navigator.share&&navigator.canShare&&navigator.canShare({files:[f]}));}catch{}
  }catch(e){
   $('#modImg').textContent='이미지를 만들지 못했어요.';
   $('#modMsg').textContent=e&&e.message==='load'?'이미지 변환 도구를 불러오지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.':'잠시 뒤 다시 시도해 주세요. 시트가 아주 길면 “2배 화질”을 끄면 나아져요.';
@@ -2356,6 +2356,8 @@ $('#modSave').addEventListener('click',async()=>{
 
 $('#modShare8864').addEventListener('click',async()=>{if(!BLOB)return;try{const f=new File([BLOB],fname('png'),{type:'image/png'});await navigator.share({files:[f]});}catch(e){if(e.name!=='AbortError')$('#modMsg').textContent='공유가 지원되지 않아요. PNG 파일로 저장하거나 이미지를 길게 눌러 주세요.';}});
 
+// Create a bounded-size public preview from the user's exported sheet.
+$('#modWiki8915').addEventListener('click',async()=>{if(!BLOB)return;let b=$('#modWiki8915');b.disabled=true;let u=URL.createObjectURL(BLOB);try{let im=new Image();im.src=u;await im.decode();let c=document.createElement('canvas'),scale=Math.min(1,1800/Math.max(im.naturalWidth,im.naturalHeight));let data='';for(let n=0;n<6;n++){c.width=Math.max(1,Math.round(im.naturalWidth*scale));c.height=Math.max(1,Math.round(im.naturalHeight*scale));let ctx=c.getContext('2d');ctx.drawImage(im,0,0,c.width,c.height);data=c.toDataURL('image/webp',Math.max(.52,.9-n*.08));if(/^data:image\/(webp|jpeg|png);base64,/.test(data)&&data.length<=650000)break;scale*=.78}if(data.length>650000)throw Error('size');let ret={};try{ret=JSON.parse(sessionStorage.getItem('ocwiki-sheet-return-v2')||'{}')}catch{}let p={title:String(S.name||'시트').slice(0,100),image:data,sourceId:ret.sourceId||'',scope:ret.scope||''};if(window.parent!==window){if(typeof parent.ocSheetPublish8915!=='function'||!parent.ocSheetPublish8915(p,window))throw Error('parent');return}sessionStorage.setItem('ocwiki-sheet-publish-v1',JSON.stringify(p));location.assign(new URL('index.html#home',location.href).href)}catch(e){$('#modMsg').textContent='공개 등록을 시작할 수 없어요. 위키에서 시트 메이커를 다시 열거나 이미지 크기를 줄여 주세요.'}finally{URL.revokeObjectURL(u);b.disabled=false}});
 /* ---------- OC WIKI direct import ---------- */
 let handed=false;
 try{
