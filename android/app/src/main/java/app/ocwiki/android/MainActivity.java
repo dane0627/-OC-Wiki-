@@ -37,6 +37,7 @@ public final class MainActivity extends Activity {
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        if (android.os.Build.VERSION.SDK_INT >= 29) getWindow().getDecorView().setForceDarkAllowed(false);
         getWindow().setStatusBarColor(Color.BLACK);
         getWindow().setNavigationBarColor(Color.BLACK);
         LinearLayout content = new LinearLayout(this);
@@ -96,7 +97,7 @@ public final class MainActivity extends Activity {
         releaseLauncher();
         try {
             launcher=new TwaLauncher(this);
-            launcher.launch(new TrustedWebActivityIntentBuilder(HOME),
+            launcher.launch(new TrustedWebActivityIntentBuilder(HOME).setColorScheme(CustomTabsIntent.COLOR_SCHEME_LIGHT),
                     new CustomTabsCallback(),null,
                     () -> {
                         if (generation==attempt) finishOpening("자캐위키가 열렸습니다. 다시 열려면 아래 버튼을 눌러 주세요.");
@@ -123,7 +124,7 @@ public final class MainActivity extends Activity {
     private void openCompatibleBrowser() {
         if (isFinishing() || isDestroyed()) return;
         try {
-            new CustomTabsIntent.Builder().build().launchUrl(this, HOME);
+            new CustomTabsIntent.Builder().setColorScheme(CustomTabsIntent.COLOR_SCHEME_LIGHT).build().launchUrl(this, HOME);
             finishOpening("자캐위키가 열렸습니다.");
         } catch (RuntimeException | LinkageError first) {
             Log.w(TAG,"Custom tabs unavailable",first);
