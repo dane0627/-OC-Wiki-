@@ -2449,6 +2449,8 @@ body.dark .gx10,body.dark .gx-sheet{--gx-blue:#5B9BFF}
 
 @media (min-width:760px){.gx-grid{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}.gx-acts .gx-btn{flex:0 0 auto;min-width:168px}.gx-tabs a{flex:0 0 auto;padding:0 18px}.gx-tabs a[aria-current=page]::after{left:10px;right:10px}}
 @media (prefers-reduced-motion:reduce){.gx10 *,.gx-sheet *{transition:none!important}}
+.gx-gatebtns{display:flex;flex-direction:column;gap:8px;width:100%;max-width:320px;margin:4px auto 0}.gx-gatebtns>*{width:100%}
+.gx-gatebtns>*:last-child{background:var(--gx-fill)!important;color:var(--ink)!important}
 /* 9.0.10 게시판 탭: 타임라인 | 게시판 | 자캐커뮤 */
 .ocHub9010{display:flex;gap:22px;margin:0 auto 14px;max-width:680px;padding:0 2px;border-bottom:1px solid var(--line);position:relative;z-index:2}
 .ocHub9010 a{position:relative;min-height:46px;display:flex;align-items:center;font-size:15px;font-weight:600;color:var(--muted)!important;text-decoration:none!important;white-space:nowrap}
@@ -2620,6 +2622,7 @@ body.dark .gx10,body.dark .gx-sheet{--gx-blue:#5B9BFF}
 #main.ocTLpage9014>.ocHub9010,#main.ocTLpage9014>.ocExpNote9014{max-width:680px!important;margin-left:auto!important;margin-right:auto!important}
 @media (max-width:700px){.ocExpNote9014{margin:0 0 10px}#main.ocTLpage9014>.ocExpNote9014{margin-bottom:10px!important}}
 @media (prefers-reduced-motion:reduce){.ocTLwrap9010 .ocTLpost9010,.ocTLwrap9010 .ocTLrep9010,.ocTLpost9010.isNew9014,.ocTLacts9010 .isOnR .ocTLi9010,#modalbox:has(.ocTLsheet9010){animation:none}.ocTLskel9014>span,.ocTLskel9014 i{animation:none}}
+.ocTLloginBtns9015{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.ocTLloginBtns9015 .btn{flex:1;min-height:44px;border-radius:10px;font-weight:700;display:flex;align-items:center;justify-content:center}.ocTLlogin9010 .ocTLloginBtns9015{flex-basis:100%;margin-top:0}
 /* 9.0.14 글쓰기 화면: 이미지 도안 맞춤 + 움직임 */
 .ocCompose{--compose-ease:cubic-bezier(.2,.8,.2,1)}
 #modalbox:has(.ocCompose){animation:ocCmpOpen .34s var(--compose-ease,cubic-bezier(.2,.8,.2,1))}
@@ -5271,7 +5274,7 @@ function policyOpen8832(key='terms'){
 function policyButtons8832(){return Object.entries(policy8832).map(([id,p])=>`<button type="button" class="policyLink8832" data-policy8832="${id}">${esc(p.title)}</button>`).join('')}
 function policyBind8832(root){root?.querySelectorAll('[data-policy8832]').forEach(b=>b.onclick=()=>policyOpen8832(b.dataset.policy8832))}
 if(!portable87){
- const foot=document.querySelector('.foot');if(foot){foot.innerHTML=`<div class="policyFoot8832"><div class="policyFootLinks8832">${policyButtons8832()}</div><div>© 2026 dane0627 · <a href="https://x.com/dane0627" target="_blank" rel="noopener noreferrer">문의: @dane0627</a> · 9.0.14</div><div class="policyIndependent8832">나무위키 및 그 운영사와 무관한 독립적인 창작 위키입니다.</div></div>`;policyBind8832(foot)}
+ const foot=document.querySelector('.foot');if(foot){foot.innerHTML=`<div class="policyFoot8832"><div class="policyFootLinks8832">${policyButtons8832()}</div><div>© 2026 dane0627 · <a href="https://x.com/dane0627" target="_blank" rel="noopener noreferrer">문의: @dane0627</a> · 9.0.15</div><div class="policyIndependent8832">나무위키 및 그 운영사와 무관한 독립적인 창작 위키입니다.</div></div>`;policyBind8832(foot)}
  const oldSettings8832=settings8828;settings8828=function(){oldSettings8832();const sec=document.createElement('section');sec.className='pref8828';sec.innerHTML=`<h3>서비스 정책 및 문의</h3><div class="policyFootLinks8832">${policyButtons8832()}</div>`;$('modalbox').append(sec);policyBind8832(sec)};$('settings8828').onclick=settings8828;
  const oldAccount8832=accountPage88;accountPage88=function(){oldAccount8832();const sec=document.createElement('section');sec.className='editpanel';sec.innerHTML=`<h3>서비스 정책 및 문의</h3><div class="policyFootLinks8832">${policyButtons8832()}</div>`;$('main').append(sec);policyBind8832(sec)};
 }
@@ -6249,7 +6252,7 @@ if(!portable87){
  const authID=()=>String(conf.url||'').replace(/\/$/,'')===REGISTRY885&&session?.user?.id?session.user.id:null;
  const shortDate=v=>{try{return new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(v)).replaceAll('-','.')}catch{return ''}};
  const safeUrl=v=>{try{const u=new URL(String(v||''));return u.protocol==='https:'&&!u.username&&!u.password&&u.href.length<=500?u.href:''}catch{return ''}};
- const rpc=async(action,p={})=>{let uid=authID();if(!uid)throw Error('인증된 공용 계정으로 로그인하세요.');let x=await request('/rest/v1/rpc/oc_groups8861',{method:'POST',body:JSON.stringify({p:{action,...p}})});if(!x?.ok)throw Error(x?.error||'요청에 실패했습니다.');if(authID()!==uid)throw Error('로그인 계정이 바뀌었습니다. 다시 열어 주세요.');if(action==='save')window.ocTrack8866?.('group_save');return x};
+ const rpc=async(action,p={})=>{let uid=authID();if(!uid)throw Error('Google이나 이메일로 로그인해 주세요.');let x=await request('/rest/v1/rpc/oc_groups8861',{method:'POST',body:JSON.stringify({p:{action,...p}})});if(!x?.ok)throw Error(x?.error||'요청에 실패했습니다.');if(authID()!==uid)throw Error('로그인 계정이 바뀌었습니다. 다시 열어 주세요.');if(action==='save')window.ocTrack8866?.('group_save');return x};
  const active=(n,uid,h)=>n===seq&&uid===authID()&&h===location.hash;
  const err=(m,e)=>{m.textContent=e?.message||'요청에 실패했습니다.'};
  const submit=(label,fn,m,valid)=>{let b=B(label,async()=>{if(b.disabled)return;if(valid&&!valid())return;b.disabled=true;m.textContent='처리 중…';try{await fn();}catch(e){err(m,e)}finally{b.disabled=false}},true);return b};
@@ -6367,7 +6370,7 @@ if(!portable87){
   for(const part of rest.split(/^##\s+/m).filter(x=>x.trim())){const nl=part.indexOf('\n');const h=(nl<0?part:part.slice(0,nl)).trim();const body=nl<0?'':part.slice(nl+1).trim();const sec=E('section',undefined,'gx-sec');sec.append(E('h2',h));if(body)sec.append(E('p',body,'gx-para'));r.append(sec)}
   if(own(data,d)){const acts=E('div',undefined,'gx-docacts');acts.append(gxBtn('수정하기',()=>go(g+'/edit/'+d.id),'isGray'),gxBtn('커뮤에서 내리기',async()=>{if(!confirm('이 캐릭터를 커뮤에서 내릴까요? 이어진 관계도 함께 지워져요. 내 위키 원본은 그대로예요.'))return;try{await rpc('remove_doc',{group:g,id:d.id});go(g)}catch(e){toast(e.message)}},'isLink isDanger'));r.append(acts)}
   mountAd(r,'doc')}
- async function showGroup(){let r=$('main'),uid=authID(),h=location.hash,n=++seq,parts=route();r.replaceChildren();r.classList.add('group8861');if(!uid){r.classList.add('gx10');const gate=E('div',undefined,'gx-gate');gate.append(E('h1','내 커뮤'),E('p','공용 서버 계정으로 로그인하면 초대받은 커뮤에 들어가고, 새 커뮤를 만들 수 있어요.','gx-desc'),B('로그인 / 마이페이지',()=>navigate('account88'),true));r.append(gate);return}let loading=msg();loading.textContent='불러오는 중…';r.append(loading);try{if(!parts[1]){let data=await rpc('list');if(active(n,uid,h)){r.replaceChildren();listView(r,data)}return}let g=parts[1];let data=await rpc('detail',{group:g});if(!active(n,uid,h))return;r.replaceChildren();if(parts[2]==='new'||parts[2]==='import')editor(r,data,null,parts[2]==='import');else if(['doc','edit'].includes(parts[2])&&parts[3]){let d=await rpc('read',{group:g,id:parts[3]});if(!active(n,uid,h))return;r.replaceChildren();if(parts[2]==='edit'&&own(data,d.doc))editor(r,data,d.doc,false);else readView(r,data,d.doc)}else detailView(r,data)}catch(e){if(active(n,uid,h)){r.replaceChildren();r.append(E('h2','그룹을 열 수 없습니다.'),E('p',e.message,'help'),B('내 그룹으로',()=>go('')),B('다시 시도',()=>render()))}}}
+ async function showGroup(){let r=$('main'),uid=authID(),h=location.hash,n=++seq,parts=route();r.replaceChildren();r.classList.add('group8861');if(!uid){r.classList.add('gx10');const gate=E('div',undefined,'gx-gate');gate.append(E('h1','내 커뮤'),E('p','Google이나 이메일로 로그인하면 초대받은 커뮤에 들어가고, 새 커뮤를 만들 수 있어요.','gx-desc'));const gb=E('div',undefined,'gx-gatebtns');gb.append(B('Google로 계속하기',()=>window.ocTimeline9014?.google(),true),B('이메일로 로그인',()=>window.ocTimeline9014?.email()));gate.append(gb);r.append(gate);return}let loading=msg();loading.textContent='불러오는 중…';r.append(loading);try{if(!parts[1]){let data=await rpc('list');if(active(n,uid,h)){r.replaceChildren();listView(r,data)}return}let g=parts[1];let data=await rpc('detail',{group:g});if(!active(n,uid,h))return;r.replaceChildren();if(parts[2]==='new'||parts[2]==='import')editor(r,data,null,parts[2]==='import');else if(['doc','edit'].includes(parts[2])&&parts[3]){let d=await rpc('read',{group:g,id:parts[3]});if(!active(n,uid,h))return;r.replaceChildren();if(parts[2]==='edit'&&own(data,d.doc))editor(r,data,d.doc,false);else readView(r,data,d.doc)}else detailView(r,data)}catch(e){if(active(n,uid,h)){r.replaceChildren();r.append(E('h2','그룹을 열 수 없습니다.'),E('p',e.message,'help'),B('내 그룹으로',()=>go('')),B('다시 시도',()=>render()))}}}
  async function getAd(){if(adCache&&Date.now()-adAt<60000)return adCache;if(adPending)return adPending;adPending=fetch(REGISTRY885+'/rest/v1/rpc/oc_entryad8848',{method:'POST',headers:{apikey:REGISTRY_KEY885,'Content-Type':'application/json'},body:'{}',cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',signal:AbortSignal.timeout(10000)}).then(r=>{if(!r.ok)throw Error('ad unavailable');return r.json()}).then(x=>{adCache=x.ok&&Array.isArray(x.rows)?x.rows:[];adAt=Date.now();return adCache}).catch(()=>{adCache=[];adAt=Date.now();return adCache}).finally(()=>{adPending=null});return adPending}
  function mountAd(root,placement){if(location.protocol==='file:'||!root||root.querySelector('.ad8861-anchor,.releaseAd8846'))return;
  const a=E('div',undefined,'ad8861-anchor'),box=E('aside',undefined,'releaseAd8846 ad8861 freeAd8867 adStrip8873');a.append(box);root.prepend(a);
@@ -8371,7 +8374,7 @@ let frame=0;const tick=()=>{if(frame)return;frame=requestAnimationFrame(()=>{fra
 })();
 
 </script><script type="application/x-ocwiki-script">
-// 9.0.14 타임라인 (실험 기능): 공용 서버에 글·답글·리블로그·하트를 저장해 다른 이용자와 주고받는다.
+// 9.0.15 타임라인 (실험 기능): Google이나 이메일로 로그인한 사람끼리 글·답글·리블로그·하트를 주고받는다.
 // 게시판 위 탭 줄(게시판 | 자캐커뮤 | 타임라인)과 PC 위쪽 메뉴도 여기서 붙인다.
 (()=>{
 'use strict';
@@ -8426,7 +8429,7 @@ window.ocThumb9014=thumb;
 async function api(action,p={}){const body=JSON.stringify({p:{action,...p}});let x;
  if(uid()){x=await request('/rest/v1/rpc/oc_timeline9014',{method:'POST',body})}
  else{const r=await fetch(REGISTRY885+'/rest/v1/rpc/oc_timeline9014',{method:'POST',headers:{apikey:REGISTRY_KEY885,'Content-Type':'application/json'},body,credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error('서버에 연결하지 못했어요. 잠시 뒤 다시 열어 주세요.');x=await r.json()}
- if(!x?.ok){if(x?.error==='login'){needLogin();throw Error('공용 서버 계정으로 로그인해 주세요.')}throw Error(x?.error||'요청에 실패했어요.')}return x}
+ if(!x?.ok){if(x?.error==='login'){needLogin();throw Error('Google이나 이메일로 로그인해 주세요.')}throw Error(x?.error||'요청에 실패했어요.')}return x}
 
 /* ---------- 이름과 인장 ---------- */
 function face(p,size=''){ // p: 서버 글
@@ -8476,7 +8479,7 @@ function skeleton(n=3){return Array.from({length:n},()=>'<div class="ocTLskel901
 function shell(inner){const m=main();if(!m)return null;m.classList.remove('group8861','gx10');m.classList.add('ocTLpage9014');m.innerHTML='';m.append(hubTabs('tl'),expNote('tl'));const box=document.createElement('div');box.className='ocTLwrap9010';box.innerHTML=inner;m.append(box);return box}
 function head(){const k=R()[1]||'';const fol=k==='f';const u=uid();
  return `<div class="ocTLseg9010"><a href="#tl"${!k?' aria-current="page"':''}>전체</a><a href="#tl/f"${fol?' aria-current="page"':''}>구독 중</a>${u?`<a class="ocTLme9010" href="#tl/u/${H(u)}">${ic('user')}내 글</a>`:''}</div>
- <button type="button" class="ocTLask9010" data-tlact="compose">${u?`<span class="ocTLav9010" style="background:${tone(u)}">${H(first(myName()))}</span>`:`<span class="ocTLav9010 isGhost">${ic('pen')}</span>`}<span>${u?'무슨 일이 있었나요? 자캐로도 쓸 수 있어요':'로그인하면 글을 쓸 수 있어요'}</span></button>`}
+ <button type="button" class="ocTLask9010" data-tlact="compose">${u?`<span class="ocTLav9010" style="background:${tone(u)}">${H(first(myName()))}</span>`:`<span class="ocTLav9010 isGhost">${ic('pen')}</span>`}<span>${u?'무슨 일이 있었나요? 자캐로도 쓸 수 있어요':'Google이나 이메일로 로그인하면 글을 쓸 수 있어요'}</span></button>`}
 let seq=0;
 async function view(){const n=++seq;const [,k,id,sub,oc]=R();document.title='타임라인 - 자캐위키';navActive();
  if(k==='p')return thread(dec(id),n);
@@ -8484,7 +8487,7 @@ async function view(){const n=++seq;const [,k,id,sub,oc]=R();document.title='타
  let mode='all',extra={},title='';
  if(k==='f')mode='following';else if(k==='t'){mode='tag';extra.tag=dec(id);title='#'+dec(id)}
  const box=shell(title?`<a class="ocTLbackl9010" href="#tl">${ic('back')}타임라인</a><h2 class="ocTLh9010">${H(title)}</h2><div data-list>${skeleton()}</div>`:head()+`<div data-list>${skeleton()}</div>`);if(!box)return;
- if(mode==='following'&&!uid()){box.querySelector('[data-list]').innerHTML=loginLine('구독한 사람의 글을 보려면 공용 서버 계정으로 로그인해 주세요.');return}
+ if(mode==='following'&&!uid()){box.querySelector('[data-list]').innerHTML=loginLine('Google이나 이메일로 로그인하면 구독한 사람의 글을 모아 볼 수 있어요.');return}
  feed={key:location.hash,mode,extra,rows:[],more:false,busy:false};await loadMore(box,n)}
 async function loadMore(box,n){if(feed.busy)return;feed.busy=true;const list=box.querySelector('[data-list]');const last=feed.rows[feed.rows.length-1];
  try{const x=await api('feed',{mode:feed.mode,...feed.extra,before:last?.created_at||''});if(n!==seq)return;me=x.uid||null;
@@ -8495,12 +8498,17 @@ async function loadMore(box,n){if(feed.busy)return;feed.busy=true;const list=box
   if(feed.more)list.insertAdjacentHTML('beforeend','<button type="button" class="ocTLmoreb9014" data-tlact="loadmore">더 보기</button>')}
  catch(e){if(n===seq)list.innerHTML=`<p class="ocTLempty9010"><b>글을 불러오지 못했어요</b>${H(e.message)}<br><button type="button" class="btn" data-tlact="retry">다시 불러오기</button></p>`}
  finally{feed.busy=false}}
-function loginLine(t){return `<div class="ocTLlogin9010"><p>${H(t)}</p><a class="btn primary" href="#account88">로그인 / 마이페이지</a></div>`}
+function loginLine(t){return `<div class="ocTLlogin9010"><p>${H(t)}</p><div class="ocTLloginBtns9015"><button type="button" class="btn primary" data-tlact="google">Google로 계속하기</button><button type="button" class="btn" data-tlact="email">이메일로 로그인</button></div></div>`}
+const RET='ocTLreturn9015';
+function remember4login(){try{sessionStorage.setItem(RET,JSON.stringify({h:location.hash||'#tl',t:Date.now()}))}catch{}}
+function google(){remember4login();closeModal();const go=()=>{const b=document.querySelector('[data-google-signin]');if(b){b.click();return true}return false};if(go())return;navigate('account88');let n=0;const iv=setInterval(()=>{if(go()||++n>30)clearInterval(iv)},100)}
+function email(){remember4login();closeModal();try{commonLogin8862('이메일 로그인')}catch{navigate('account88')}}
+function backAfterLogin(){try{const r=JSON.parse(sessionStorage.getItem(RET)||'null');if(!r)return;if(Date.now()-r.t>20*60*1000){sessionStorage.removeItem(RET);return}if(uid()){sessionStorage.removeItem(RET);if(location.hash!==r.h)location.hash=r.h}}catch{}}
 
 async function thread(id,n){const box=shell(`<a class="ocTLbackl9010" href="#tl">${ic('back')}타임라인</a><div data-thread>${skeleton(1)}</div>`);if(!box)return;const slot=box.querySelector('[data-thread]');
  try{const x=await api('thread',{id});if(n!==seq)return;me=x.uid||null;const p=remember(x.post);const mine=me&&p.author_id===me;
   const reps=x.replies.map(r=>{remember(r);const w=who(r);const pin=p.pinned_reply===r.id;return `<div class="ocTLrep9010${pin?' isPin':''}" data-tlp="${H(r.id)}">${link(w.go,face(r))}<div class="ocTLbody9010">${pin?`<p class="ocTLpinlab9010">${ic('pin')}글쓴이가 고정한 답글</p>`:''}<div class="ocTLwho9010">${link(w.go,'<b>'+H(w.name)+'</b>')}<span>${w.sub}</span></div><div class="ocTLtxt9010">${txt(r.body)}</div><p class="ocTLtime9010">${ago(r.created_at)}<button type="button" class="ocTLmini9014${r.liked?' isOnH':''}" data-tlact="heart" data-id="${H(r.id)}" aria-pressed="${!!r.liked}">${ic('heart')}<span>${Number(r.hearts)||''}</span></button>${mine?`<button type="button" data-tlact="pin" data-id="${H(p.id)}" data-reply="${H(r.id)}">${pin?'고정 풀기':'고정하기'}</button>`:''}${me&&r.author_id===me?`<button type="button" data-tlact="delrep" data-id="${H(r.id)}">지우기</button>`:me?`<button type="button" data-tlact="report" data-id="${H(r.id)}">신고</button>`:''}</p></div></div>`}).join('');
-  slot.innerHTML=card(p,true)+`<p class="ocTLsec9010">답글 ${x.replies.length}</p>`+(reps||'<p class="ocTLempty9010" style="padding:20px">첫 답글을 남겨 보세요.</p>')+(uid()?`<div class="ocTLrbox9010"><div class="ocTLids9010" data-ids="rwho">${idChips(rwho,'rwho')}</div><div class="ocTLrrow9010"><textarea id="tlReply9010" rows="1" maxlength="1000" placeholder="답글 쓰기" aria-label="답글">${H(rdraft)}</textarea><button type="button" class="ocTLsend9010" data-tlact="reply" data-id="${H(p.id)}" ${rdraft.trim()?'':'disabled'}>등록</button></div></div>`:loginLine('답글은 공용 서버 계정으로 로그인한 뒤에 쓸 수 있어요.'));
+  slot.innerHTML=card(p,true)+`<p class="ocTLsec9010">답글 ${x.replies.length}</p>`+(reps||'<p class="ocTLempty9010" style="padding:20px">첫 답글을 남겨 보세요.</p>')+(uid()?`<div class="ocTLrbox9010"><div class="ocTLids9010" data-ids="rwho">${idChips(rwho,'rwho')}</div><div class="ocTLrrow9010"><textarea id="tlReply9010" rows="1" maxlength="1000" placeholder="답글 쓰기" aria-label="답글">${H(rdraft)}</textarea><button type="button" class="ocTLsend9010" data-tlact="reply" data-id="${H(p.id)}" ${rdraft.trim()?'':'disabled'}>등록</button></div></div>`:loginLine('답글은 Google이나 이메일로 로그인하면 쓸 수 있어요.'));
   fillChips(slot)}
  catch(e){if(n===seq)slot.innerHTML=`<p class="ocTLempty9010"><b>글을 열 수 없어요</b>${H(e.message)}</p>`}}
 
@@ -8522,14 +8530,14 @@ function idChips(sel,key){const ocs=myOcs();const ids=['me',...ocs.map(d=>d.id)]
  return ids.map(id=>{if(id==='me')return `<button type="button" class="ocTLid9010${sel==='me'?' isOn':''}" data-tlpick="${key}" data-v="me" aria-pressed="${sel==='me'}"><span class="ocTLav9010" style="background:${tone(uid())}">${H(first(myName()))}</span>나</button>`;
   const d=docOf(id);const src=typeof safeImg==='function'?safeImg(d?.image):'';return `<button type="button" class="ocTLid9010${sel===id?' isOn':''}" data-tlpick="${key}" data-v="${H(id)}" aria-pressed="${sel===id}"><span class="ocTLins9010" style="--tl-t:${tone(id)}">${src?`<img alt="" data-tlthumb="${H(id)}">`:`<b>${H(first(d?.title))}</b>`}</span>${H(d?.title||'이름 없음')}</button>`}).join('')}
 function fillChips(root){root.querySelectorAll('img[data-tlthumb]').forEach(async im=>{const d=docOf(im.dataset.tlthumb);const t=await thumb(d?.image);if(t)im.src=t;else im.closest('.ocTLins9010').innerHTML=`<b>${H(first(d?.title))}</b>`})}
-function needLogin(){showModal(`<section class="ocTLsheet9010"><div class="ocTLsh9010"><h2>로그인이 필요해요</h2><button type="button" class="ocTLmore9010" data-tlact="close" aria-label="닫기">${ic('x')}</button></div><p class="help">타임라인은 공용 서버 계정으로 로그인한 사람끼리 글을 주고받는 <b>실험 기능</b>이에요. 이메일 인증을 마친 계정이면 바로 쓸 수 있어요.</p><div class="tools"><a class="btn primary" href="#account88" data-tlact="close">로그인 / 마이페이지</a></div></section>`)}
+function needLogin(){showModal(`<section class="ocTLsheet9010"><div class="ocTLsh9010"><h2>로그인하고 함께해요</h2><button type="button" class="ocTLmore9010" data-tlact="close" aria-label="닫기">${ic('x')}</button></div><p class="help">Google이나 이메일로 로그인하면 바로 글을 쓰고 답글, 하트, 리블로그를 주고받을 수 있어요. 지금 쓰던 문서는 그대로 남아요.</p><div class="ocTLloginBtns9015"><button type="button" class="btn primary" data-tlact="google">Google로 계속하기</button><button type="button" class="btn" data-tlact="email">이메일로 로그인</button></div></section>`)}
 function compose(pre){if(!uid()){needLogin();return}if(pre&&docOf(pre))cwho=pre;draw()}
 function draw(){const d=cwho==='me'?null:docOf(cwho);if(cwho!=='me'&&!d)cwho='me';
  showModal(`<section class="ocTLsheet9010 isCompose"><div class="ocTLsh9010"><button type="button" class="ocTLmore9010" data-tlact="close" aria-label="닫기">${ic('x')}</button><h2>타임라인 글쓰기<em class="ocExpTag9014">실험</em></h2><button type="button" class="ocTLsend9010" data-tlact="post" ${ctext.trim()&&!posting?'':'disabled'}>올리기</button></div>
  <p class="ocTLlab9010">누구로 쓸까요?</p><div class="ocTLids9010" data-ids="cwho">${idChips(cwho,'cwho')}</div>
  <textarea id="tlText9010" maxlength="1000" rows="6" placeholder="${d?H(d.title)+'(으)로 한마디':'무슨 일이 있었나요? #태그도 돼요'}" aria-label="내용">${H(ctext)}</textarea>
  <p class="ocTLcnt9010"><span id="tlCnt9010">${ctext.length}</span> / 1,000</p>
- <p class="help ocTLhint9014">${d?'문서 제목이 이름, 대표 이미지가 인장이 돼요. 공용 서버에 올라가 모든 사람이 볼 수 있어요.':myName()+' 이름으로 올라가요. 모든 사람이 볼 수 있어요.'}</p></section>`);
+ <p class="help ocTLhint9014">${d?'문서 제목이 이름, 대표 이미지가 인장이 돼요. 모든 사람이 볼 수 있어요.':myName()+' 이름으로 올라가요. 모든 사람이 볼 수 있어요.'}</p></section>`);
  fillChips($('modalbox'));const t=$('tlText9010');if(t){t.focus();t.selectionStart=t.selectionEnd=t.value.length}}
 async function who4(sel){if(sel==='me'||!docOf(sel))return{};const d=docOf(sel);return{oc_name:Array.from(String(d.title||'자캐').trim()).slice(0,60).join(''),oc_note:Array.from(String(d.alias||'').trim()).slice(0,80).join(''),oc_image:await thumb(d.image)}}
 async function post(){const body=ctext.trim();if(!body||posting)return;posting=true;const b=document.querySelector('[data-tlact="post"]');if(b){b.disabled=true;b.textContent='올리는 중…'}
@@ -8545,6 +8553,8 @@ document.addEventListener('click',async e=>{
  const b=e.target.closest('[data-tlact]');if(!b)return;const a=b.dataset.tlact,id=b.dataset.id;
  switch(a){
   case'close':closeModal();break;
+  case'google':google();break;
+  case'email':email();break;
   case'compose':compose(b.dataset.doc);break;
   case'post':post();break;
   case'retry':view();break;
@@ -8590,7 +8600,8 @@ window.addEventListener('hashchange',()=>{if(R()[0]==='tl')render()});
 let raf=0;new MutationObserver(()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;if(R()[0]!=='tl')decorate();else navActive()})}).observe(document.getElementById('main'),{childList:true});
 window.addEventListener('load',()=>setTimeout(()=>{topNav();if(R()[0]==='tl')render();else decorate()},60));
 setTimeout(()=>{topNav();if(R()[0]==='tl')render();else decorate()},0);
-window.ocTimeline9014={compose,view,api};
+window.ocTimeline9014={compose,view,api,google,email};
+setTimeout(backAfterLogin,800);window.addEventListener('load',()=>setTimeout(backAfterLogin,1500));
 })();
 
 </script><script>
