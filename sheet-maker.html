@@ -2394,7 +2394,8 @@ let pending=false;const mo=new MutationObserver(()=>{if(pending)return;pending=t
 (()=>{'use strict';
 // Daily rotating browser identifier; no user IDs, document IDs, text, search terms or URLs are sent.
 const host='oc-wiki-a4c.pages.dev',opt='ocwiki-analytics-optout8849',key='ocwiki-analytics-day8849';
-if(location.hostname!==host||document.getElementById('ocwiki-portable87'))return;
+const here8916=location.hostname||(()=>{try{return parent.location.hostname}catch{return ''}})();
+if(here8916!==host||document.getElementById('ocwiki-portable87'))return;
 const isSheet=document.querySelector('#go')&&document.querySelector('#modImg');
 if(window.top!==window.self){try{if(isSheet&&typeof parent.ocTrack8866==='function'){window.ocTrack8866=k=>parent.ocTrack8866(k);for(const t of ['pointerdown','keydown','input','touchstart','wheel'])window.addEventListener(t,e=>{if(e.isTrusted)parent.ocActivityTouch8866?.()},{passive:true,capture:true});}}catch{}return;}
 const allowed=new Set('page_home page_doc page_public page_search page_editor page_manage page_account page_shop page_board page_guide page_team page_group doc_create doc_edit team_save group_save sheet_open sheet_generate sheet_download backup_json backup_html import_open share_open relation_open effect_open stats_open image_add google_start signup_start purchase_start seo_publish profile_open translate_open commission_open'.split(' '));

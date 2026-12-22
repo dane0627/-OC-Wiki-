@@ -52,8 +52,12 @@ for filename, paths in [('index.html', ['/', '/index', '/index.html']), ('admin.
     if len(policy) > 1900:
         raise RuntimeError('Policy too long: ' + filename)
     for path in paths:
-        headers += '\n' + path + '\n  Content-Security-Policy: ' + policy + '\n'
+        headers += '\n' + path + '\n'
+        if filename == 'index.html':
+            headers += '  Cache-Control: no-cache, max-age=0, must-revalidate\n'
+        headers += '  Content-Security-Policy: ' + policy + '\n'
         if filename == 'admin.html':
             headers += '  Cache-Control: no-store\n  X-Robots-Tag: noindex, nofollow, noarchive\n'
+headers += '\n/sw.js\n  Cache-Control: no-cache, max-age=0, must-revalidate\n'
 (ROOT / '_headers').write_text(headers, encoding='utf-8')
 print('Updated _headers for all three pages.')
