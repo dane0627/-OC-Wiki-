@@ -1,0 +1,157 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>자캐위키 게시글 작성 · 테스트</title>
+<style>
+:root{--paper:#fff;--ink:#30343b;--muted:#737b84;--line:#d5d9dc;--soft:#f6f8f8;--link:#0875bb;--shade:#e2f4ef;--danger:#b53646;--bg:#f2f3f4}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,sans-serif}body.dark{--paper:#222831;--ink:#e0e4e9;--muted:#a2aab4;--line:#414a53;--soft:#2b333d;--link:#81c8fa;--shade:#233c38;--danger:#ff9a9e;--bg:#171b20;color-scheme:dark}
+[hidden]{display:none!important}main{max-width:680px;margin:40px auto;padding:20px}main button,main select{font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--line);padding:10px;border-radius:10px;margin:5px}
+.modal{position:fixed;inset:0;display:grid;place-items:center;background:rgb(0 0 0/.45);z-index:50}.modalbox{background:var(--paper);border:1px solid var(--line)}.boardContent8839{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7;padding:16px 0}.boardContent8839 img{display:block;max-width:100%;height:auto;margin:12px auto;border-radius:5px}main article{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:20px}
+/* Board composer preview branch; scoped to the existing board modal. */
+#modal:has(.ocCompose){padding:12px!important;place-items:center!important;}
+#modalbox:has(.ocCompose){padding:0!important;max-width:min(760px,96vw)!important;width:100%!important;height:min(780px,calc(var(--oc-compose-vh,100dvh) - 24px))!important;max-height:none!important;min-height:0!important;overflow:hidden!important;border-radius:20px!important;background:var(--paper)!important;color:var(--ink)!important;}
+.ocCompose{height:100%;display:flex;flex-direction:column;min-height:0;min-width:0;color:var(--ink);background:var(--paper);--compose-action:#2868d9;--compose-on:#fff;font-size:15px;line-height:1.5;}
+.ocCompose [hidden]{display:none!important}
+.ocCompose button,.ocCompose label,.ocCompose input,.ocCompose textarea,.ocCompose select{font-family:inherit;}
+.ocCompose button{font-size:14px;cursor:pointer;color:var(--ink);background:var(--paper);border:0;min-width:0;min-height:40px;padding:8px 12px;border-radius:10px;line-height:1.3}
+.ocCompose button:disabled{opacity:.45;cursor:not-allowed}
+.ocCompose button:focus-visible,.ocComposeToggle:focus-within,.ocComposeSelect:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.ocCompose .ocComposePrimary{background:var(--compose-action);color:var(--compose-on);font-weight:700;white-space:nowrap;}
+.ocComposeHead{display:grid;grid-template-columns:44px minmax(0,1fr) auto auto;align-items:center;gap:6px;min-height:66px;padding:8px 16px;border-bottom:1px solid var(--line);flex:none}
+.ocComposeHead>div{min-width:0;text-align:center}
+.ocComposeHead strong{display:block;font-size:17px;overflow-wrap:anywhere}
+.ocComposeHead small{display:block;font-size:11px;color:var(--muted);line-height:1.25}
+.ocComposeHead [data-exit]{font-size:27px;padding:0}
+.ocComposeHead [data-peek]{padding:8px;display:grid;place-items:center}
+.ocComposeForm{flex:1;min-height:0;display:flex;flex-direction:column;margin:0!important;padding:0!important}
+.ocComposeScroll{flex:1;display:flex;flex-direction:column;min-height:0;overflow:auto;overscroll-behavior:contain;padding:16px 24px;gap:12px;}
+.ocComposeCats{display:flex;align-items:center;gap:7px;overflow-x:auto;flex:none;padding:2px 0;scrollbar-width:thin}
+.ocComposeCats button{border:1px solid var(--line);border-radius:999px;white-space:nowrap;min-height:36px;padding:7px 14px;font-weight:600;}
+.ocComposeCats [aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+#modalbox .ocCompose :is(.ocComposeTitle,textarea,input[name=author]){border:0!important;border-radius:0!important;background:transparent!important;color:var(--ink)!important;box-shadow:none!important;margin:0!important;padding:0!important;width:100%;min-width:0}
+#modalbox .ocCompose :is(.ocComposeTitle,textarea,input[name=author]):focus-visible{outline:2px solid var(--link);outline-offset:2px}
+#modalbox .ocCompose .ocComposeTitle{font-size:clamp(22px,4vw,27px);font-weight:750;line-height:1.4;flex:none;min-height:40px}
+.ocCompose :is(input,textarea)::placeholder{color:var(--muted);opacity:1}
+.ocComposeAuthor{display:flex;gap:9px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:14px;flex:none}
+.ocComposeAvatar{display:grid;place-items:center;border-radius:50%;width:28px;height:28px;background:var(--compose-action);color:white;font-weight:700;flex:none;font-size:13px}
+.ocComposeAuthor label{display:flex;align-items:center;gap:9px;flex:1;min-width:0;margin:0!important;font-size:12px;color:var(--muted)}
+.ocComposeAuthor label>span{white-space:nowrap}
+#modalbox .ocCompose input[name=author]{font-size:14px;font-weight:600;max-width:260px}
+#modalbox .ocCompose textarea{flex:1;min-height:120px;line-height:1.7;resize:none;field-sizing:content;overflow:auto;overflow-wrap:anywhere}
+.ocComposeHelp{font-size:12px;color:var(--muted);flex:none;overflow-wrap:anywhere}
+.ocComposeAttach{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:12px;padding:8px;min-width:0;flex:none}
+#modalbox .ocComposeAttach img{width:48px;height:48px;border-radius:8px;object-fit:cover;margin:0!important;flex:none}
+.ocComposeAttach>div{flex:1;min-width:0;overflow-wrap:anywhere}
+.ocComposeAttach strong,.ocComposeAttach small{display:block}
+.ocComposeAttach small{font-size:12px;color:var(--muted)}
+.ocComposeAttach button{font-size:24px;background:var(--soft);border-radius:50%;width:36px;min-height:36px;padding:0}
+.ocComposeMessage{margin:0!important;color:var(--danger);font-size:13px;padding:0 16px;overflow-wrap:anywhere}
+.ocComposeMessage:empty{display:none}
+.ocComposeTools{display:flex;align-items:center;gap:5px;flex-wrap:wrap;border-top:1px solid var(--line);padding:8px 16px;flex:none;background:var(--paper)}
+.ocComposeTools :is(label,button){min-height:40px;min-width:40px;border:0;margin:0!important;background:transparent;display:grid;place-items:center;padding:5px;border-radius:8px;color:var(--ink);position:relative;line-height:1;}
+.ocComposeToggle input,.ocComposeSelect select{position:absolute!important;opacity:0;inset:0;width:100%!important;height:100%!important;margin:0!important;cursor:pointer}
+.ocComposeToggle span{font-size:20px;display:grid;place-items:center;border-radius:8px;width:100%;height:100%;min-height:30px}
+.ocComposeToggle .bold{font-weight:bold}.ocComposeToggle .italic{font-style:italic;font-family:Georgia,serif}.ocComposeToggle .underline{text-decoration:underline}
+.ocComposeToggle:has(input:checked){background:var(--shade);color:var(--link)}
+.ocComposeSelect span{font-size:18px;font-weight:600}
+.ocComposeTools [data-img]{display:flex;gap:1px;align-items:center;justify-content:center}
+.ocComposeTools [data-img] small{font-size:10px;align-self:flex-end;color:var(--muted)}
+.ocComposeTools output{margin-left:auto;font-size:11px;white-space:nowrap;color:var(--muted);font-variant-numeric:tabular-nums}
+.ocComposePreview{flex:1;min-height:0;overflow:auto;padding:20px 24px}
+.ocComposePreviewNotice{display:flex;align-items:center;gap:8px;padding:12px;background:var(--soft);color:var(--muted);border-radius:12px;font-size:13px}
+.ocComposePreviewNotice svg{flex:none}
+.ocComposePreview article{margin:20px 0;overflow-wrap:anywhere}
+.ocComposePreview article>small{color:var(--link);font-weight:650}
+.ocComposePreview h2{font-size:24px!important;margin:6px 0 12px!important;line-height:1.4!important}
+.ocComposePreviewBy{display:flex;align-items:center;gap:8px;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:12px}
+.ocComposePreviewBy small{color:var(--muted)}
+.ocComposePreview [data-preview]{margin:0;padding:18px 0}
+.ocComposePreview [data-preview] img{max-width:100%;max-height:420px;object-fit:contain}
+.ocComposePreviewActions{display:grid;grid-template-columns:1fr 1.4fr;gap:10px}
+.ocComposePreviewActions button{background:var(--soft);min-height:45px}
+@media(max-width:650px){
+  #modal:has(.ocCompose){padding:0!important;top:var(--oc-compose-top,0px)!important;bottom:auto!important;height:var(--oc-compose-vh,100dvh)!important;place-items:stretch!important}
+  #modalbox:has(.ocCompose){width:100%!important;max-width:none!important;height:100%!important;max-height:none!important;border-radius:0!important;border:0!important}
+  .ocComposeHead{padding:8px 12px;min-height:58px;gap:3px;grid-template-columns:40px minmax(0,1fr) auto auto}
+  .ocComposeScroll,.ocComposePreview{padding:14px 16px}
+  .ocComposeTools{padding:6px 9px max(6px,env(safe-area-inset-bottom));gap:2px}
+  .ocComposeTools :is(label,button){min-width:35px;padding:3px}
+  #modalbox .ocCompose textarea{min-height:85px;font-size:max(16px,1em)}
+}
+@media(max-width:350px){.ocComposeTools output{font-size:10px}.ocComposeTools :is(label,button){min-width:31px}.ocComposeHead{padding-inline:8px}}
+</style></head><body>
+<main><h1>자캐위키 게시글 작성 테스트</h1><p>운영 서버와 연결되지 않은 테스트 전용 화면입니다. 등록을 눌러도 실제 서버에 게시되지 않습니다.</p><label>언어 <select id="demoLang"><option value="ko">한국어</option><option value="en">English</option><option value="ja">日本語</option><option value="zh">简体中文</option><option value="zh-TW">繁體中文</option></select></label><label><input type="checkbox" id="demoDark"> 다크 모드</label><div><button id="demoNew">새 글 작성</button><button id="demoEdit" disabled>등록한 테스트 글 수정</button></div><p id="demoStatus" role="status"></p><article id="demoPost" hidden></article></main>
+<div class="modal" id="modal" hidden><div class="modalbox" id="modalbox"></div></div>
+<script>
+const $=id=>document.getElementById(id),accountScope88='offline-preview-only';let lang8='ko',demoPost=null,request=null;
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+function member8836(){return true}function account8834(){return {name:'테스트계'}}
+function showModal(s){$('modalbox').innerHTML=s;$('modal').hidden=false}function closeModal(){$('modal').hidden=true;$('modalbox').replaceChildren()}
+function navigate(){}function toast(s){$('demoStatus').textContent=s}
+async function ocRasterCheck2026(file,max){if(!file.type.startsWith('image/')||file.size>max)throw Error('Unsupported image / image too large')}
+async function api8834(kind,data){if(kind!=='post')throw Error('Offline demo only');request={...data};return {id:data.id||'demo-post'}}
+function boardText8839(root,p){root.replaceChildren();let s=p.board_style||{},size=Number(s.size);root.style.fontSize=(Number.isFinite(size)?Math.min(26,Math.max(12,size)):15)+'px';root.style.fontWeight=s.bold===true?'bold':'normal';root.style.fontStyle=s.italic===true?'italic':'normal';root.style.textDecoration=s.underline===true?'underline':'none';root.style.textAlign=['left','center','right'].includes(s.align)?s.align:'left';let body=String(p.body||''),img=String(p.board_image||'');let addImage=()=>{let el=document.createElement('img');el.alt='게시글 첨부 이미지';el.src=img;el.loading='lazy';root.append(el)};let valid=img.length<=16000&&/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(img);let at=body.indexOf('[이미지]');if(valid&&at>=0){root.append(document.createTextNode(body.slice(0,at)));addImage();root.append(document.createTextNode(body.slice(at+5)))}else{root.append(document.createTextNode(body));if(valid)addImage()}}
+async function boardCompress8839(file){await ocRasterCheck2026(file,12*1024*1024);let url=URL.createObjectURL(file);try{let im=new Image();im.src=url;await im.decode();if(!im.width||!im.height||im.width*im.height>50000000)throw Error('이미지 해상도가 너무 큽니다.');let canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');for(let side of [640,480,360,280,220,160]){let ratio=Math.min(1,side/Math.max(im.width,im.height));canvas.width=Math.max(1,Math.round(im.width*ratio));canvas.height=Math.max(1,Math.round(im.height*ratio));ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(im,0,0,canvas.width,canvas.height);for(let quality of [.75,.55,.35,.2]){let data=canvas.toDataURL('image/jpeg',quality);if(data.length<=12000)return data}}throw Error('이미지를 제한 용량으로 압축하지 못했습니다.')}finally{URL.revokeObjectURL(url)}}
+function boardEditor8839(cats,post=null,onDone=()=>navigate('board8834'),initialCategory=''){
+  if(!member8836())return;
+  const words={
+    ko:['글쓰기','게시글 수정','등록','수정 저장','닫기','미리보기','제목','표시 이름','내용을 입력하세요','카테고리','굵게','기울임','밑줄','글자 크기','정렬','왼쪽','가운데','오른쪽','이미지 첨부','이미지 제거','이미지 압축 중…','이미지는 작게 압축해 올려요.','임시 저장됨','임시 글 복구됨','임시 저장 실패','아직 등록되지 않은 미리보기입니다.','고치기','지금','저장했습니다.','제목, 표시 이름, 본문을 입력하세요.','본문과 이미지의 총 용량이 큽니다. 내용을 줄여 주세요.','임시 글 삭제','공개 글입니다. 개인정보를 작성하지 마세요.','질문을 자세히 적어 주세요.','이미지 위치 표시를 넣을 본문 공간이 부족합니다.','저장 중…','첨부 이미지','전체 본문 서식','일반','질문','자유','창작'],
+    en:['Write post','Edit post','Post','Save changes','Close','Preview','Title','Display name','Write your post…','Category','Bold','Italic','Underline','Font size','Alignment','Left','Center','Right','Attach image','Remove image','Compressing image…','Images are compressed before upload.','Draft saved','Draft restored','Draft could not be saved','Preview only — not published yet.','Edit','Now','Saved.','Enter a title, display name and body.','The post and image are too large. Shorten the text.','Discard draft','Posts are public. Do not include personal information.','Describe your question in detail.','Not enough space for the image marker.','Saving…','Attached image','Whole-post formatting','General','Questions','Free talk','Creative'],
+    ja:['投稿する','投稿を編集','投稿','変更を保存','閉じる','プレビュー','タイトル','表示名','本文を入力してください','カテゴリー','太字','斜体','下線','文字サイズ','配置','左','中央','右','画像を添付','画像を削除','画像を圧縮中…','画像は圧縮して投稿します。','下書き保存済み','下書きを復元しました','下書きを保存できません','まだ公開されていないプレビューです。','編集に戻る','たった今','保存しました。','タイトル、表示名、本文を入力してください。','本文と画像の合計容量が大きすぎます。','下書きを削除','公開投稿です。個人情報は書かないでください。','質問を詳しく書いてください。','画像の挿入位置を示す文字数が足りません。','保存中…','添付画像','本文全体の書式','一般','質問','雑談','創作'],
+    zh:['发布帖子','编辑帖子','发布','保存修改','关闭','预览','标题','显示名称','请输入正文','分类','粗体','斜体','下划线','字号','对齐','左对齐','居中','右对齐','添加图片','移除图片','正在压缩图片…','图片将在上传前压缩。','草稿已保存','已恢复草稿','无法保存草稿','仅预览，尚未发布。','继续编辑','刚刚','已保存。','请输入标题、显示名称和正文。','正文和图片总容量过大，请缩短正文。','删除草稿','帖子公开，请勿填写个人信息。','请详细描述你的问题。','正文空间不足，无法插入图片标记。','正在保存…','附件图片','整篇正文格式','普通','问题','闲聊','创作'],
+    'zh-TW':['發表貼文','編輯貼文','發表','儲存修改','關閉','預覽','標題','顯示名稱','請輸入內文','分類','粗體','斜體','底線','字型大小','對齊','靠左','置中','靠右','加入圖片','移除圖片','正在壓縮圖片…','圖片將在上傳前壓縮。','草稿已儲存','已復原草稿','無法儲存草稿','僅供預覽，尚未發表。','繼續編輯','剛剛','已儲存。','請輸入標題、顯示名稱與內文。','內文與圖片總容量過大，請縮短內文。','刪除草稿','貼文公開，請勿填寫個人資訊。','請詳細描述你的問題。','內文空間不足，無法插入圖片標記。','正在儲存…','附件圖片','整篇內文格式','一般','問題','閒聊','創作']
+  };
+  const t=i=>(words[lang8]||words.ko)[i], h=i=>esc(t(i));
+  const icon=(d)=>'<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
+  const eye=icon('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>'), photo=icon('<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="1.5"/><path d="m3 18 6-6 4 4 4-5 4 4"/>'), align=icon('<path d="M4 6h16M4 10h11M4 14h16M4 18h11"/>');
+  showModal(`<section class="boardEdit8839 ocCompose" role="dialog" aria-modal="true" aria-label="${h(post?1:0)}">
+    <header class="ocComposeHead"><button type="button" data-exit aria-label="${h(4)}" title="${h(4)}">×</button><div><strong data-heading>${h(post?1:0)}</strong><small data-draftstate role="status"></small></div><button type="button" data-peek aria-label="${h(5)}" title="${h(5)}">${eye}</button><button type="button" class="ocComposePrimary" data-publish disabled>${h(post?3:2)}</button></header>
+    <form class="ocComposeForm" novalidate><div class="ocComposeScroll">
+      <div class="ocComposeCats" role="group" aria-label="${h(9)}"></div><select name="category" hidden aria-label="${h(9)}"></select>
+      <input class="ocComposeTitle" name="title" maxlength="120" required placeholder="${h(6)}" aria-label="${h(6)}">
+      <div class="ocComposeAuthor"><span class="ocComposeAvatar" aria-hidden="true"></span><label><span>${h(7)}</span><input name="author" maxlength="40" required aria-label="${h(7)}"></label></div>
+      <textarea name="body" maxlength="3000" required placeholder="${h(8)}" aria-label="${h(8)}"></textarea>
+      <div class="ocComposeHelp" data-hint>${h(32)}</div>
+      <div class="ocComposeAttach" hidden><img alt="${h(36)}"><div><strong data-filename></strong><small>${h(21)}</small></div><button type="button" data-remove aria-label="${h(19)}" title="${h(19)}">×</button></div>
+      <p class="ocComposeMessage" data-imgstatus role="status"></p>
+    </div><p class="ocComposeMessage" data-status role="alert"></p>
+    <footer class="ocComposeTools" aria-label="${h(37)}">
+      ${[[10,'bold','B'],[11,'italic','I'],[12,'underline','U']].map(([i,n,a])=>`<label class="ocComposeToggle" title="${h(i)}"><input type="checkbox" name="${n}" aria-label="${h(i)}"><span class="${n}">${a}</span></label>`).join('')}
+      <label class="ocComposeSelect" title="${h(13)}"><span aria-hidden="true">Tᵀ</span><select name="size" aria-label="${h(13)}">${[12,14,15,16,18,20,22,24,26].map(n=>`<option value="${n}">${n}px</option>`).join('')}</select></label>
+      <label class="ocComposeSelect" title="${h(14)}"><span aria-hidden="true">${align}</span><select name="align" aria-label="${h(14)}">${['left','center','right'].map((v,i)=>`<option value="${v}">${h(15+i)}</option>`).join('')}</select></label>
+      <button type="button" data-img aria-label="${h(18)}" title="${h(18)}">${photo}<small data-imagecount>0/1</small></button><input type="file" hidden accept="image/png,image/jpeg,image/webp,image/gif,image/avif">
+      <output data-count>0 / 3,000</output><button type="button" data-discard hidden title="${h(31)}" aria-label="${h(31)}">↺</button>
+    </footer></form>
+    <section class="ocComposePreview" hidden><div class="ocComposePreviewNotice">${eye} ${h(25)}</div><article><small data-previewcat></small><h2 class="prose" data-previewtitle></h2><div class="ocComposePreviewBy"><span class="prose" data-previewauthor></span><small>${h(27)}</small></div><div class="boardContent8839 prose" data-preview></div></article><div class="ocComposePreviewActions"><button type="button" data-back>${h(26)}</button><button type="button" class="ocComposePrimary" data-previewpublish>${h(post?3:2)}</button></div><p class="ocComposeMessage" data-previewstatus role="alert"></p></section>
+  </section>`);
+  const root=$('modalbox').querySelector('.ocCompose'),f=root.querySelector('form'),e=f.elements,q=s=>root.querySelector(s),st=q('[data-status]'),is=q('[data-imgstatus]'),file=q('input[type=file]'),author=account8834(),draftKey='oc-board-compose9013:'+String(accountScope88)+':'+(post?.id||'new');
+  const allowed=[...new Set((cats?.length?cats:['일반']).filter(c=>typeof c==='string'&&c))];if(post?.board_category&&!allowed.includes(post.board_category))allowed.push(post.board_category);
+  const catLabel=c=>({'일반':t(38),'질문':t(39),'자유':t(40),'창작':t(41)})[c]||c;
+  let img=post?.board_image||'',filename=t(36),busy=false,saving=false,isPreview=false,dirty=false,pos=0;
+  const base={category:post?.board_category|| (allowed.includes(initialCategory)?initialCategory:allowed.includes('일반')?'일반':allowed[0]),author:post?.author||author?.name||'창작자',title:post?.title||'',body:post?.body||'',style:post?.board_style||{},image:img};
+  for(const c of allowed){e.category.append(new Option(catLabel(c),c));const b=document.createElement('button');b.type='button';b.textContent=catLabel(c);b.dataset.category=c;b.onclick=()=>{e.category.value=c;changed()};q('.ocComposeCats').append(b)}
+  const set=(v)=>{e.category.value=allowed.includes(v.category)?v.category:base.category;e.author.value=post?base.author:String(v.author||base.author).slice(0,40);e.title.value=String(v.title||'').slice(0,120);e.body.value=String(v.body||'').slice(0,3000);const s=v.style||{};e.size.value=String([12,14,15,16,18,20,22,24,26].includes(+s.size)?+s.size:15);e.bold.checked=s.bold===true;e.italic.checked=s.italic===true;e.underline.checked=s.underline===true;e.align.value=['left','center','right'].includes(s.align)?s.align:'left';img=typeof v.image==='string'&&v.image.length<=16000&&/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(v.image)?v.image:'';filename=String(v.filename||t(36)).slice(0,100)};
+  set(base);e.author.readOnly=!!post;
+  let restored=false;try{const raw=JSON.parse(localStorage.getItem(draftKey)||'null');if(raw?.v===1&&(!post||raw.updated===String(post.board_edited||post.created_at||''))){set(raw);dirty=restored=true}}catch{}
+  const style=()=>({size:Number(e.size.value)||15,bold:e.bold.checked,italic:e.italic.checked,underline:e.underline.checked,align:e.align.value});
+  const snapshot=()=>({v:1,updated:String(post?.board_edited||post?.created_at||''),category:e.category.value,author:e.author.value,title:e.title.value,body:e.body.value,style:style(),image:img,filename});
+  function persist(){if(!dirty)return;try{localStorage.setItem(draftKey,JSON.stringify(snapshot()));q('[data-draftstate]').textContent=t(22)+' · '+new Date().toLocaleTimeString(lang8,{hour:'2-digit',minute:'2-digit'})}catch{q('[data-draftstate]').textContent=t(24)}}
+  function draw(){const s=style();Object.assign(e.body.style,{fontSize:s.size+'px',fontWeight:s.bold?'bold':'normal',fontStyle:s.italic?'italic':'normal',textDecoration:s.underline?'underline':'none',textAlign:s.align});q('.ocComposeAvatar').textContent=Array.from(e.author.value.trim())[0]||'•';for(const b of q('.ocComposeCats').children)b.setAttribute('aria-pressed',String(b.dataset.category===e.category.value));q('[data-hint]').textContent=e.category.value==='질문'?t(33):t(32);q('[data-count]').textContent=e.body.value.length.toLocaleString(lang8)+' / 3,000';q('[data-imagecount]').textContent=(img?'1':'0')+'/1';q('.ocComposeAttach').hidden=!img;if(img){q('.ocComposeAttach img').src=img;q('[data-filename]').textContent=filename}else q('.ocComposeAttach img').removeAttribute('src');q('[data-discard]').hidden=!dirty||saving;const valid=!!(e.title.value.trim()&&e.author.value.trim()&&e.body.value.trim()&&e.category.value);q('[data-publish]').disabled=q('[data-previewpublish]').disabled=!valid||busy||saving;q('[data-img]').disabled=busy||saving;q('[data-remove]').disabled=busy||saving;q('[data-exit]').disabled=saving;q('[data-peek]').disabled=busy||saving;}
+  function changed(){dirty=true;st.textContent=q('[data-previewstatus]').textContent='';draw();persist()}
+  f.addEventListener('input',changed);f.addEventListener('change',ev=>{if(ev.target!==file)changed()});
+  q('[data-discard]').onclick=()=>{if(!confirm(t(31)+'?'))return;try{localStorage.removeItem(draftKey)}catch{}set(base);dirty=false;q('[data-draftstate]').textContent='';is.textContent=st.textContent='';draw()};
+  function preview(open){isPreview=open;f.hidden=open;q('.ocComposePreview').hidden=!open;q('[data-heading]').textContent=t(open?5:post?1:0);q('[data-exit]').textContent=open?'‹':'×';q('[data-exit]').setAttribute('aria-label',t(open?26:4));q('[data-peek]').hidden=open;q('[data-publish]').hidden=open;if(open){q('[data-previewcat]').textContent=catLabel(e.category.value);q('[data-previewtitle]').textContent=e.title.value;q('[data-previewauthor]').textContent=e.author.value;boardText8839(q('[data-preview]'),{body:e.body.value,board_style:style(),board_image:img});const pic=q('[data-preview] img');if(pic)pic.alt=t(36);q('.ocComposePreview').scrollTop=0;q('[data-back]').focus()}else q('[data-peek]').focus()}
+  q('[data-peek]').onclick=()=>preview(true);q('[data-back]').onclick=()=>preview(false);q('[data-exit]').onclick=()=>{if(saving)return;if(isPreview)preview(false);else{persist();closeModal()}};
+  q('[data-img]').onclick=()=>{pos=e.body.selectionStart??e.body.value.length;file.click()};
+  file.onchange=async()=>{if(!file.files[0])return;const selected=file.files[0];busy=true;is.textContent=t(20);draw();try{const next=await boardCompress8839(selected);if(!root.isConnected)return;if(!e.body.value.includes('[이미지]')){if(e.body.value.length+5>3000)throw Error(t(34));const at=Math.min(pos,e.body.value.length);e.body.setRangeText('[이미지]',at,at,'end')}img=next;filename=selected.name.slice(0,100);is.textContent='';changed()}catch(err){if(root.isConnected)is.textContent=err.message||String(err)}finally{busy=false;file.value='';if(root.isConnected)draw()}};
+  q('[data-remove]').onclick=()=>{img='';e.body.value=e.body.value.replace('[이미지]','');is.textContent='';changed()};
+  const error=v=>{st.textContent=q('[data-previewstatus]').textContent=v};
+  async function submit(){if(busy||saving||!root.isConnected)return;const data={board_mode:post?'edit':'new',id:post?.id||'',category:e.category.value,author:e.author.value.trim(),title:e.title.value.trim(),body:e.body.value.trim(),style:style(),image:img};if(!data.title||!data.body||!data.author||!allowed.includes(data.category)){error(t(29));return}if(new TextEncoder().encode(JSON.stringify(data)).length>23000){error(t(30));return}saving=true;error(t(35));draw();try{const r=await api8834('post',data);try{localStorage.removeItem(draftKey)}catch{}dirty=false;if(root.isConnected)closeModal();toast(t(28));onDone(r.id||post?.id)}catch(err){if(root.isConnected)error(err.message||String(err))}finally{saving=false;if(root.isConnected)draw()}}
+  f.onsubmit=ev=>{ev.preventDefault();submit()};q('[data-publish]').onclick=q('[data-previewpublish]').onclick=submit;
+  const vv=window.visualViewport,modal=$('modal');function resize(){if(!root.isConnected)return;modal.style.setProperty('--oc-compose-vh',(vv?.height||window.innerHeight)+'px');modal.style.setProperty('--oc-compose-top',(vv?.offsetTop||0)+'px')}
+  const observer=new MutationObserver(()=>{if(!root.isConnected||modal.hidden){observer.disconnect();vv?.removeEventListener('resize',resize);vv?.removeEventListener('scroll',resize);window.removeEventListener('resize',resize);modal.style.removeProperty('--oc-compose-vh');modal.style.removeProperty('--oc-compose-top')}});
+  observer.observe(modal,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});vv?.addEventListener('resize',resize);vv?.addEventListener('scroll',resize);window.addEventListener('resize',resize);resize();draw();if(restored)q('[data-draftstate]').textContent=t(23);
+}
+
+function renderDemo(id){demoPost={id,author:request.author,title:request.title,body:request.body,board_category:request.category,board_style:request.style,board_image:request.image,created_at:new Date().toISOString()};const box=$('demoPost');box.hidden=false;box.replaceChildren();for(const [tag,txt] of [['small',demoPost.board_category],['h2',demoPost.title],['p',demoPost.author]]){const n=document.createElement(tag);n.textContent=txt;box.append(n)}const content=document.createElement('div');content.className='boardContent8839';boardText8839(content,demoPost);box.append(content);$('demoEdit').disabled=false}
+function openDemo(post=null){boardEditor8839(['질문','일반','자유','창작','사용자 지정'],post,renderDemo,'질문')}
+$('demoNew').onclick=()=>openDemo();$('demoEdit').onclick=()=>openDemo(demoPost);$('demoLang').onchange=e=>{lang8=e.target.value;document.documentElement.lang=lang8};$('demoDark').onchange=e=>document.body.classList.toggle('dark',e.target.checked);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});openDemo();
+</script></body></html>
