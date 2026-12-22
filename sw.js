@@ -1,7 +1,7 @@
 'use strict';
 const ROOT=new URL(self.registration.scope);
 const PREFIX='ocwiki-pwa:'+ROOT.pathname+':';
-const CACHE=PREFIX+'9.0.13-community-mobile';
+const CACHE=PREFIX+'9.0.13-community-mobile-r2';
 const SHELL=new URL('index.html',ROOT).href;
 const MAKER=new URL('sheet-maker.html',ROOT).href;
 const TEMPLATES=new URL('wiki-templates.html',ROOT).href;
