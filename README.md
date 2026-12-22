@@ -23,6 +23,8 @@ node --input-type=module --check < _worker.js
 
 HTML을 수정했다면 `python3 refresh-security-headers.py`를 실행하고 [_headers](_headers) 변경 내용도 함께 확인하세요.
 
+이용 가이드(guide/), 공식 예시(examples/), 시트 메이커, 템플릿, assets/ 파일을 수정했다면 그다음 `python3 tools/build-worker-pages.py`도 실행하세요. 지금 Cloudflare Pages 빌드가 이 파일들을 배포하지 않아 [_worker.js](_worker.js)가 사본을 대신 보여 줍니다.
+
 ## 기능별 기록
 
 이전 버전의 배포 안내는 당시 파일 구성을 기준으로 작성되었습니다.

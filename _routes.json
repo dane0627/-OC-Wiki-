@@ -16,7 +16,16 @@
     "/terms/",
     "/account-deletion.html",
     "/account-deletion",
-    "/account-deletion/"
+    "/account-deletion/",
+    "/sheet-maker",
+    "/sheet-maker.html",
+    "/wiki-templates",
+    "/wiki-templates.html",
+    "/guide",
+    "/guide/*",
+    "/examples",
+    "/examples/*",
+    "/assets/*"
   ],
   "exclude": []
 }
