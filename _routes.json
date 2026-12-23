@@ -27,7 +27,11 @@
     "/examples/*",
     "/assets/*",
     "/ads.txt",
-    "/sitemap-guide.xml"
+    "/sitemap-guide.xml",
+    "/ja",
+    "/ja/*",
+    "/en",
+    "/en/*"
   ],
   "exclude": []
 }
