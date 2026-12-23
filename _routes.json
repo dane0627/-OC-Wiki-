@@ -25,7 +25,9 @@
     "/guide/*",
     "/examples",
     "/examples/*",
-    "/assets/*"
+    "/assets/*",
+    "/ads.txt",
+    "/sitemap-guide.xml"
   ],
   "exclude": []
 }
