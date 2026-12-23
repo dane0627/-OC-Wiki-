@@ -8604,6 +8604,186 @@ window.ocTimeline9014={compose,view,api,google,email};
 setTimeout(backAfterLogin,800);window.addEventListener('load',()=>setTimeout(backAfterLogin,1500));
 })();
 
+</script><script type="application/x-ocwiki-script">
+// 9.0.16 공개 위키 열람 화면: 분류 → 제목 → 창작자 줄(구독·⋮) → 본문, 아래에 좋아요·댓글 바
+// 좋아요·구독·숨기기·차단·신고·댓글은 기존 기능을 그대로 부르고, 자리와 모양만 바꾼다.
+(()=>{'use strict';
+if(typeof portable87!=='undefined'&&portable87)return;
+const main=document.getElementById('main');if(!main||!window.ocRelease8846)return;
+const style=document.createElement('style');style.id='ocRead916';style.textContent=`
+body.ocRead916{padding-bottom:calc(56px + env(safe-area-inset-bottom,0px))}
+body.ocRead916 #main>.notice.ocSharedNotice9012,body.ocRead916 #main>.crumb,body.ocRead916 #main .ocTRdType,body.ocRead916 #main .ocRdBar9002,body.ocRead916 #main .ocTRdHead>.actions,body.ocRead916 #main>.dochead>.actions,body.ocRead916 #main>.meta,body.ocRead916 #main .ocLikeDetail8894,body.ocRead916 #main [data-profilelink8848],body.ocRead916 #main>.tools.ocMod916{display:none!important}
+body.ocRead916 #main>.categories.ocCat916{display:block;border:0!important;background:none!important;padding:0!important;margin:14px 0 6px!important;border-radius:0!important;font-size:13px;line-height:1.6;color:var(--muted,#6b6e73)!important;overflow-wrap:anywhere}
+body.ocRead916 #main>.dochead{margin:0!important;padding:0!important;border:0!important}
+body.ocRead916 #main>.dochead h1{margin:0!important}
+.ocBy916{display:flex;align-items:center;gap:8px;margin:14px 0 18px;padding:0 0 16px;border-bottom:1px solid var(--line,#e3e4e6)}
+.ocBy916 button{font-family:inherit;cursor:pointer;color:var(--ink,#1c1d1f)}
+.ocWho916{flex:1;min-width:0;display:flex;align-items:center;gap:10px;border:0;background:none;padding:2px 0;text-align:left}
+.ocAv916{width:40px;height:40px;border-radius:50%;flex:0 0 40px;overflow:hidden;display:block;background:#d9dadd}
+.ocAv916 img,.ocAv916 svg{width:100%;height:100%;object-fit:cover;display:block}
+.ocWho916>span:last-child{min-width:0;display:flex;flex-direction:column;line-height:1.45}
+.ocWho916 b{font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ocWho916 small{font-size:12px;color:var(--muted,#8d9095);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ocSub916{flex:0 0 auto;min-height:36px;padding:0 14px;border:1px solid var(--ink,#1c1d1f);border-radius:3px;background:none;font-size:13px;font-weight:600;white-space:nowrap}
+.ocSub916[aria-pressed="true"]{border-color:var(--line,#d5d6d8);color:var(--muted,#6b6e73)!important}
+.ocDots916{flex:0 0 36px;width:36px;height:36px;padding:0;border:0;background:none;display:grid;place-items:center}
+.ocDots916 svg{width:22px;height:22px;fill:currentColor}
+.ocBar916{position:fixed;left:0;right:0;bottom:0;z-index:29;display:flex;justify-content:center;background:var(--paper,#fff);border-top:1px solid var(--line,#e3e4e6);padding-bottom:env(safe-area-inset-bottom,0px)}
+.ocBar916>div{width:100%;max-width:var(--pageWidth8828,1390px);height:55px;display:flex;align-items:center;gap:14px;padding:0 10px}
+.ocBar916 button{display:inline-flex;align-items:center;gap:7px;min-width:64px;height:44px;padding:0 10px;border:0;background:none;color:var(--ink,#1c1d1f);font:500 14px/1 inherit;cursor:pointer}
+.ocBar916 button[hidden]{display:none}
+@media(min-width:900px){.ocBar916>div{padding:0 34px}}
+body.ocRead916 #main .ocCm916 .ocEmpty916{padding:26px 0;text-align:center;font-size:14px;color:var(--muted,#8d9095)}
+.ocBar916 svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.ocBar916 [aria-pressed="true"]{color:#c72c58}
+.ocBar916 [aria-pressed="true"] svg{fill:currentColor}
+body.ocRead916 .fab9{bottom:calc(70px + env(safe-area-inset-bottom,0px))!important}
+#modal:has(.ocSheet916){place-items:end center!important;padding:0!important}
+#modalbox:has(.ocSheet916){max-width:520px!important;width:100%!important;border:0!important;border-radius:16px 16px 0 0!important;padding:8px 0 calc(12px + env(safe-area-inset-bottom,0px))!important}
+.ocSheet916 i{display:block;width:36px;height:4px;margin:2px auto 8px;border-radius:2px;background:var(--line,#d5d6d8)}
+.ocSheet916 button{display:flex;align-items:center;gap:14px;width:100%;min-height:52px;padding:0 22px;border:0;background:none;color:var(--ink,#1c1d1f);font:500 15px/1.3 inherit;text-align:left;cursor:pointer}
+.ocSheet916 button:active{background:var(--soft,#f4f4f5)}
+.ocSheet916 button.isRed{color:#c5362f}
+.ocLogin916 p{margin:10px 22px 16px;font-size:16px;font-weight:600;line-height:1.5}
+.ocLogin916 button{justify-content:center;text-align:center}
+.ocLogin916 button.isMain{width:calc(100% - 44px);margin:0 22px;border-radius:6px;background:var(--ink,#1c1d1f);color:var(--paper,#fff)}
+.ocSheet916 svg{width:21px;height:21px;flex:0 0 21px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+body.ocRead916 #main>.ocCm916{scroll-margin-top:72px}
+body.ocRead916 #main>.ocCm916>h2{display:flex!important;justify-content:flex-start!important;align-items:center;gap:6px;text-align:left;border:0!important;padding:0!important;background:none!important;font-size:16px}
+body.ocRead916 #main>.ocCm916>h2::before,body.ocRead916 #main>.ocCm916>h2::after{display:none!important}
+body.ocRead916 #main>.ocCm916>h2 button{margin-left:auto}
+body.ocRead916 #main .ocCm916 [data-rows]:empty{display:none!important}
+body.ocRead916 #main .ocCm916 form.commForm8834{display:flex!important;flex-direction:column;align-items:stretch;gap:0!important;border:1px solid var(--line,#d5d6d8)!important;border-radius:6px!important;background:var(--paper,#fff)!important;padding:12px!important;margin:14px 0 8px!important;box-shadow:none!important}
+body.ocRead916 #main .ocCm916 form.commForm8834 label{display:flex!important;align-items:center;gap:8px;margin:0!important;font-size:0!important}
+body.ocRead916 #main .ocCm916 form.commForm8834 input,body.ocRead916 #main .ocCm916 form.commForm8834 textarea{width:100%;border:0!important;background:none!important;box-shadow:none!important;padding:6px 2px!important;margin:0!important;color:var(--ink,#1c1d1f);border-radius:0!important}
+body.ocRead916 #main .ocCm916 form.commForm8834 input{font-size:14px!important;font-weight:600}
+body.ocRead916 #main .ocCm916 form.commForm8834 textarea{font-size:14px!important;min-height:64px;resize:vertical;margin-top:4px!important}
+body.ocRead916 #main .ocCm916 form.commForm8834 input:focus-visible,body.ocRead916 #main .ocCm916 form.commForm8834 textarea:focus-visible{outline:2px solid var(--line,#d5d6d8);outline-offset:0}
+body.ocRead916 #main .ocCm916 form.commForm8834 .ocAv916{width:26px;height:26px;flex-basis:26px}
+body.ocRead916 #main .ocCm916 form.commForm8834>button{align-self:flex-end;justify-self:end;margin:6px 0 0!important;width:auto!important;min-height:36px;padding:0 18px!important;border-radius:4px!important}
+body.ocRead916 #main .ocCm916>p.help{font-size:12px}
+body.ocRead916 #main .ocCm916 .ocQuiet916{display:none!important}
+`;document.head.append(style);
+
+const L=(ko,en,ja,zh,tw)=>({en,ja,zh,'zh-TW':tw,'zh-Hant':tw})[lang8]||ko;
+const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
+const PATH={heart:'<path d="M12 20S3.5 15 3.5 8.8C3.500 6.200 5.500 4.500 7.800 4.500c1.800 0 3.300 1 4.200 2.500.9-1.500 2.400-2.500 4.200-2.500 2.300 0 4.300 1.700 4.300 4.300C20.500 15 12 20 12 20z"/>',talk:'<circle cx="12" cy="12" r="9"/><path d="M8 12h.01M12 12h.01M16 12h.01" stroke-width="2.4"/>',link:'<path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/>',image:'<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M5 17l5-5 4 4 2-2 3 3M15.500 9h.01"/>',list:'<path d="M8 7h12M8 12h12M8 17h12M4 7h.01M4 12h.01M4 17h.01"/>',hide:'<path d="M3 3l18 18M10.500 6.200A10 10 0 0 1 21 12a14 14 0 0 1-2.500 3M6.500 7.500A14 14 0 0 0 3 12c2 3.500 5.300 6 9 6 1.300 0 2.500-.3 3.600-.8"/>',block:'<circle cx="12" cy="12" r="9"/><path d="M6 6l12 12"/>',flag:'<path d="M5 21V4h12l-2 4 2 4H5"/>'};
+const svg=k=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+PATH[k]+'</svg>';
+const DOTS='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg>';
+const FACE='<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" fill="#d9dadd"/><circle cx="20" cy="16" r="7" fill="#fff"/><path d="M7 37c2-9 7-12 13-12s11 3 13 12z" fill="#fff"/></svg>';
+const button=(cls,html,fn)=>{const b=el('button',cls);b.type='button';b.innerHTML=html||'';if(fn)b.onclick=fn;return b};
+// 같은 값을 다시 쓰면 감시기가 또 돌기 때문에 바뀔 때만 쓴다
+const text=(n,v)=>{if(n&&n.textContent!==v)n.textContent=v};
+const attr=(n,k,v)=>{if(n&&n.getAttribute(k)!==v)n.setAttribute(k,v)};
+const hide=(n,v)=>{if(n&&n.hidden!==v)n.hidden=v};
+
+let shareDocs=1;
+const snapshot=window.ocRelease8846.snapshot;
+window.ocRelease8846.snapshot=(root,p,token,d)=>{const before=new Set(root.querySelectorAll(':scope>.tools'));shareDocs=p?.docs?.length||1;const out=snapshot?.(root,p,token,d);for(const t of root.querySelectorAll(':scope>.tools'))if(!before.has(t)&&!t.classList.contains('ocLikeDetail8894'))t.classList.add('ocMod916');return out};
+
+const profiles=new Map();
+function creator(id){if(!profiles.has(id))profiles.set(id,fetch(REGISTRY885+'/rest/v1/rpc/oc_creator8848',{method:'POST',headers:{apikey:REGISTRY_KEY885,'Content-Type':'application/json'},body:JSON.stringify({p:{action:'wiki',id}}),cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(12000)}).then(r=>r.ok?r.json():null).then(r=>{if(!r?.ok)throw Error('profile');return r.profile||null}).catch(()=>{profiles.delete(id);return undefined}));return profiles.get(id)}
+
+function current(){const [mode,token]=route();if(mode!=='snapshot')return null;const head=main.querySelector(':scope>.dochead'),article=main.querySelector('.article');if(!head||!article)return null;return{head,token,wiki:shortToken8812.exec(token||'')?.[1]||''}}
+
+function author(v){
+  const row=el('div','ocBy916');row.dataset.token=v.token;
+  const who=button('ocWho916','',()=>{if(v.wiki)window.ocCreator8848?.open('wiki',v.wiki)});
+  const face=el('span','ocAv916');face.innerHTML=FACE;
+  const names=el('span');const name=el('b','',L('창작자','Creator','創作者','创作者','創作者'));names.append(name,el('small'));who.append(face,names);
+  const sub=button('ocSub916','',null);text(sub,'+ '+L('구독','Subscribe','フォロー','订阅','訂閱'));sub.hidden=!v.wiki;
+  const dots=button('ocDots916',DOTS,()=>sheet(v));dots.setAttribute('aria-label',L('더보기','More','その他','更多','更多'));dots.setAttribute('aria-haspopup','dialog');
+  const host=el('div');host.hidden=true;
+  row.append(who,sub,dots,host);
+  let profile;
+  sub.onclick=()=>{const follow=host.querySelector('button[aria-pressed]');if(profile&&!signed())return needLogin(L('로그인하면 이 창작자를 구독할 수 있어요.','Log in to subscribe to this creator.','ログインするとフォローできます。','登录后可以订阅该创作者。','登入後可以訂閱該創作者。'));if(follow)return follow.click();if(profile===null)return toast(L('이 창작자는 아직 공개 프로필을 연결하지 않아 구독할 수 없어요.','This creator has not linked a public profile yet.','この創作者は公開プロフィールを連携していません。','该创作者尚未关联公开资料。','該創作者尚未連結公開資料。'));toast(L('창작자 정보를 불러오는 중이에요. 잠시 뒤 다시 눌러 주세요.','Loading creator. Please try again.','読み込み中です。もう一度お試しください。','正在加载，请稍后再试。','正在載入，請稍後再試。'))};
+  // 구독 상태는 창작자 프로필의 팔로우 기능을 그대로 쓴다
+  new MutationObserver(()=>{const follow=host.querySelector('button[aria-pressed]');if(follow){const on=follow.getAttribute('aria-pressed')==='true';text(sub,on?L('구독 중','Subscribed','フォロー中','已订阅','已訂閱'):'+ '+L('구독','Subscribe','フォロー','订阅','訂閱'));attr(sub,'aria-pressed',String(on));if(sub.disabled!==follow.disabled)sub.disabled=follow.disabled;hide(sub,false)}else if(host.querySelector('span.help')&&host.querySelector('span.help').textContent&&host.querySelector('.tools')&&!host.querySelector('.tools>button')&&/\d/.test(host.textContent))hide(sub,true)}).observe(host,{childList:true,subtree:true,attributes:true,characterData:true});
+  if(v.wiki)creator(v.wiki).then(p=>{profile=p;if(!p||!row.isConnected)return;text(name,String(p.name||L('창작자','Creator','創作者','创作者','創作者')));if(typeof p.avatar==='string'&&p.avatar.length<=48000&&/^data:image\/(webp|jpeg);base64,[A-Za-z0-9+/=]+$/.test(p.avatar)){const im=el('img');im.src=p.avatar;im.alt='';face.replaceChildren(im)}window.ocCommunity8897?.profileButtons(host,p)});
+  return row;
+}
+
+function sheet(v){
+  showModal('<section class="ocSheet916"></section>');
+  const box=document.querySelector('#modalbox .ocSheet916');box.setAttribute('aria-label',L('더보기','More','その他','更多','更多'));box.append(el('i'));
+  const item=(icon,label,fn,red)=>{const b=button(red?'isRed':'',svg(icon),()=>{closeModal();fn()});b.append(el('span','',label));box.append(b)};
+  item('link',L('링크로 공유','Share link','リンクを共有','分享链接','分享連結'),()=>{if(navigator.share)navigator.share({title:document.title,url:location.href}).catch(e=>{if(e.name!=='AbortError')copyShort8812(location.href)});else copyShort8812(location.href)});
+  for(const b of main.querySelectorAll('.ocTRdNative button,.ocTRdNative a')){const label=b.textContent.trim();if(label)item('image',label==='이미지 저장'?'이미지로 저장':label,()=>b.click())}
+  if(shareDocs>1)item('list',L('공유 문서 목록','Shared pages','共有文書一覧','共享文档列表','共享文件列表'),()=>navigate('snapshot/'+v.token));
+  const mod=[...main.querySelectorAll(':scope>.tools.ocMod916>button')];
+  mod.forEach((b,i)=>{const last=i===mod.length-1&&mod.length===3;item(last?'flag':i===0?'hide':'block',b.textContent,()=>b.click(),last)});
+}
+
+// 열람 화면은 다른 주소로 못 나가게 막혀 있어서, 로그인은 새로 불러와 연다. 로그인하면 읽던 문서로 돌아온다.
+const signed=()=>{try{return String(conf.url||'').replace(/\/$/,'')===REGISTRY885&&!!session?.user?.id&&!session.user.is_anonymous}catch{return false}};
+function goLogin(){try{sessionStorage.setItem('ocTLreturn9015',JSON.stringify({h:location.hash,t:Date.now()}))}catch{}location.assign(location.pathname+'?login='+Date.now()+'#account88')}
+function needLogin(message){
+  showModal('<section class="ocSheet916 ocLogin916"></section>');
+  const box=document.querySelector('#modalbox .ocSheet916');box.append(el('i'),el('p','',message));
+  const go=el('button','isMain',L('로그인하기','Log in','ログイン','登录','登入'));go.type='button';go.onclick=goLogin;
+  const no=el('button','',L('닫기','Close','閉じる','关闭','關閉'));no.type='button';no.onclick=()=>closeModal();box.append(go,no);
+}
+main.addEventListener('click',e=>{const a=e.target.closest?.('.ocCm916 a[href="#account88"]');if(a){e.preventDefault();e.stopPropagation();goLogin()}},true);
+
+let bar=null;
+function bottom(){
+  if(bar)return bar;
+  bar=el('div','ocBar916');const inner=el('div');
+  const heart=button('ocHeart916',svg('heart')+'<span></span>',()=>signed()?main.querySelector('.ocLikeDetail8894 .ocLike8894')?.click():needLogin(L('로그인하면 좋아요를 누를 수 있어요.','Log in to like this page.','ログインすると「いいね」できます。','登录后可以点赞。','登入後可以按讚。')));
+  const talk=button('ocTalk916',svg('talk')+'<span></span>',()=>main.querySelector(':scope>[data-comments8834]')?.scrollIntoView({behavior:'smooth',block:'start'}));
+  inner.append(heart,talk);bar.append(inner);document.body.append(bar);return bar;
+}
+
+function comments(){
+  const box=main.querySelector(':scope>[data-comments8834]');if(!box)return{box:null,count:''};
+  if(!box.classList.contains('ocCm916'))box.classList.add('ocCm916');
+  const form=box.querySelector('form.commForm8834');if(!form)return{box,count:''};
+  if(!form.dataset.oc916){form.dataset.oc916='1';
+    const nameLabel=form.elements.author?.closest('label');if(nameLabel){const face=el('span','ocAv916');face.innerHTML=FACE;nameLabel.prepend(face);form.elements.author.setAttribute('aria-label',L('표시 이름','Display name','表示名','显示名称','顯示名稱'))}
+    form.elements.body?.setAttribute('aria-label',L('댓글','Comment','コメント','评论','留言'));
+    const send=form.querySelector(':scope>button');if(send&&send.textContent==='댓글 등록')send.textContent='등록';
+    const help=box.querySelector(':scope>p.help:not([data-status])');if(help)form.after(help);
+  }
+  const rows=box.querySelector('[data-rows]'),status=box.querySelector('[data-status]'),prev=box.querySelector('[data-prev]'),next=box.querySelector('[data-next]');
+  if(rows&&!rows.children.length&&rows.textContent==='아직 글이 없습니다.')rows.replaceChildren(el('p','ocEmpty916','아직 댓글이 없어요'));
+  const single=!!(prev?.disabled&&next?.disabled);
+  prev?.parentElement?.classList.toggle('ocQuiet916',single);
+  status?.classList.toggle('ocQuiet916',single&&status.textContent==='1 페이지');
+  let count='';
+  if(rows&&!form.hidden&&prev?.disabled&&(rows.textContent||'').trim()){const n=rows.querySelectorAll('.commRow8834').length;count=n+(next&&!next.disabled?'+':'')}
+  return{box,count};
+}
+
+function sync(){
+  const v=current();
+  if(!v){if(document.body.classList.contains('ocRead916'))document.body.classList.remove('ocRead916');bar?.remove();bar=null;return}
+  if(!document.body.classList.contains('ocRead916'))document.body.classList.add('ocRead916');
+  const cat=main.querySelector(':scope>.categories');
+  if(cat){cat.classList.add('ocCat916');if(cat.nextElementSibling!==v.head)v.head.before(cat)}
+  let row=main.querySelector(':scope>.ocBy916');
+  if(row&&row.dataset.token!==v.token){row.remove();row=null}
+  if(!row){row=author(v);const after=v.head.nextElementSibling?.classList.contains('ocTRdAlias')?v.head.nextElementSibling:v.head;after.after(row)}
+  const meta=main.querySelector(':scope>.meta');
+  if(meta){const raw=[...meta.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('');const when=raw.slice(raw.indexOf(':')+1).trim().replace(/(오전|오후) (\d{1,2}):/,(_,half,h)=>String(Number(h)%12+(half==='오후'?12:0)).padStart(2,'0')+':');text(row.querySelector('small'),when?L('최근 수정','Updated','最終更新','更新于','更新於')+' '+when:'')}
+  const talkState=comments();
+  const b=bottom(),heart=b.querySelector('.ocHeart916'),talk=b.querySelector('.ocTalk916');
+  const like=main.querySelector('.ocLikeDetail8894 .ocLike8894');
+  hide(heart,!like||like.hidden);
+  if(like){text(heart.querySelector('span'),like.textContent.replace(/[^0-9]/g,''));attr(heart,'aria-pressed',like.getAttribute('aria-pressed')||'false');attr(heart,'aria-label',like.getAttribute('aria-label')||L('좋아요','Like','いいね','点赞','按讚'));if(heart.disabled!==like.disabled)heart.disabled=like.disabled}
+  hide(talk,!talkState.box||talkState.box.hidden);
+  text(talk.querySelector('span'),talkState.count);attr(talk,'aria-label',L('댓글','Comments','コメント','评论','留言')+' '+talkState.count);
+  const title=talkState.box?.querySelector(':scope>h2');
+  if(title&&talkState.count){let n=title.querySelector('.ocCount916');if(!n){n=el('span','ocCount916');const reload=title.querySelector('button');title.insertBefore(n,reload)}text(n,talkState.count)}
+  hide(b,heart.hidden&&talk.hidden);
+  if(b.hidden&&b.style.display!=='none')b.style.display='none';else if(!b.hidden&&b.style.display)b.style.display='';
+}
+
+let queued=false;
+const later=()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;try{sync()}catch(e){console.warn('read view',e)}})};
+new MutationObserver(later).observe(main,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['disabled','hidden','aria-pressed']});
+window.addEventListener('hashchange',later);
+later();
+})();
 </script><script>
 (async function(){
   'use strict';
