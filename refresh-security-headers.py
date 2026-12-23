@@ -4,6 +4,7 @@ from pathlib import Path
 from html.parser import HTMLParser
 from hashlib import sha256
 from base64 import b64encode
+import json
 import re
 ROOT = Path(__file__).resolve().parent
 class ScriptCollector(HTMLParser):
@@ -39,6 +40,12 @@ for filename, paths in [('index.html', ['/', '/index', '/index.html']), ('admin.
         maker = ScriptCollector()
         maker.feed((ROOT / 'sheet-maker.html').read_text(encoding='utf-8'))
         hashes += ["'sha256-" + b64encode(sha256(script.encode('utf-8')).digest()).decode() + "'" for script in maker.scripts]
+        # 문서 안에 끼워 넣은 템플릿 화면(iframe srcdoc)은 이 정책을 물려받으므로 그 스크립트도 허용한다
+        page = (ROOT / filename).read_text(encoding='utf-8')
+        for embedded in re.finditer(r'frame\.srcdoc=(?=")', page):
+            inner = ScriptCollector()
+            inner.feed(json.JSONDecoder().raw_decode(page[embedded.end():])[0])
+            hashes += ["'sha256-" + b64encode(sha256(script.encode('utf-8')).digest()).decode() + "'" for script in inner.scripts]
     if not hashes:
         raise RuntimeError('No scripts: ' + filename)
     policy = 'script-src ' + ' '.join(hashes)
