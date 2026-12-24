@@ -2695,6 +2695,8 @@ body.rg-lock{overflow:hidden}
 .ocExpNav9014{position:relative}
 .ocExpNav9014>.ocExpTag9014{position:absolute;top:2px;right:2px;margin:0;font-size:9px;padding:0 4px;vertical-align:0}
 .top .topUtil9 .ocExpNav9014 .navText8829{display:none}
+/* 9.0.23 설치한 앱의 위쪽 바: 게시판·자캐커뮤·타임라인·페어 문답은 아래 메뉴와 게시판 탭, 홈에 있으므로 숨긴다 */
+.top .topUtil9>#boardNav8838,.top .topUtil9>.ocExpNav9014{display:none!important}
 /* 인장: 대표 이미지가 없으면 이름 첫 글자를 옅은 색 바탕에 */
 .ocTLins9010{background:color-mix(in srgb,var(--tl-t,#5B6B7B) 16%,var(--paper));border-radius:30%}
 .ocTLins9010 img{border-radius:30%}
@@ -5405,7 +5407,7 @@ function policyOpen8832(key='terms'){
 function policyButtons8832(){return Object.entries(policy8832).map(([id,p])=>`<button type="button" class="policyLink8832" data-policy8832="${id}">${esc(p.title)}</button>`).join('')}
 function policyBind8832(root){root?.querySelectorAll('[data-policy8832]').forEach(b=>b.onclick=()=>policyOpen8832(b.dataset.policy8832))}
 if(!portable87){
- const foot=document.querySelector('.foot');if(foot){foot.innerHTML=`<div class="policyFoot8832"><div class="policyFootLinks8832">${policyButtons8832()}</div><div>© 2026 dane0627 · <a href="https://x.com/dane0627" target="_blank" rel="noopener noreferrer">문의: @dane0627</a> · 9.0.22</div><div class="policyIndependent8832">나무위키 및 그 운영사와 무관한 독립적인 창작 위키입니다.</div></div>`;policyBind8832(foot)}
+ const foot=document.querySelector('.foot');if(foot){foot.innerHTML=`<div class="policyFoot8832"><div class="policyFootLinks8832">${policyButtons8832()}</div><div>© 2026 dane0627 · <a href="https://x.com/dane0627" target="_blank" rel="noopener noreferrer">문의: @dane0627</a> · 9.0.23</div><div class="policyIndependent8832">나무위키 및 그 운영사와 무관한 독립적인 창작 위키입니다.</div></div>`;policyBind8832(foot)}
  const oldSettings8832=settings8828;settings8828=function(){oldSettings8832();const sec=document.createElement('section');sec.className='pref8828';sec.innerHTML=`<h3>서비스 정책 및 문의</h3><div class="policyFootLinks8832">${policyButtons8832()}</div>`;$('modalbox').append(sec);policyBind8832(sec)};$('settings8828').onclick=settings8828;
  const oldAccount8832=accountPage88;accountPage88=function(){oldAccount8832();const sec=document.createElement('section');sec.className='editpanel';sec.innerHTML=`<h3>서비스 정책 및 문의</h3><div class="policyFootLinks8832">${policyButtons8832()}</div>`;$('main').append(sec);policyBind8832(sec)};
 }
@@ -8634,7 +8636,7 @@ function navActive(){const r=R()[0];const ours=['tl','groups'].includes(r);
 function topNav(){const board=document.getElementById('boardNav8838');if(!board||document.getElementById('tlNav9014'))return;
  const mk=(id,route,label,icon)=>{const b=document.createElement('button');b.type='button';b.id=id;b.className=board.className+' ocExpNav9014';b.title=label+' (실험 기능)';b.setAttribute('aria-label',label+', 실험 기능');b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" class="ocExpIco9014">'+IC[icon]+'</svg><span class="navText8829">'+label+'</span>'+EXP;b.onclick=()=>navigate(route);return b};
  board.after(mk('grpNav9014','groups','자캐커뮤','people'),mk('tlNav9014','tl','타임라인','stream'))}
-function decorate(){const m=main();if(!m)return;const [r,a]=R();topNav();if(r!=='tl')m.classList.remove('ocTLpage9014');
+function decorate(){const m=main();if(!m)return;const [r,a]=R();topNav();if(!document.getElementById('ocNotify8897'))window.ocCommunity8897?.init();if(r!=='tl')m.classList.remove('ocTLpage9014');
  if((r==='board8834'&&!a)||(r==='groups'&&!a)){let hub=m.querySelector(':scope>.ocHub9010');if(!hub){hub=hubTabs(r);m.prepend(hub)}else if(m.firstElementChild!==hub)m.prepend(hub);
   if(r==='groups'&&!m.querySelector(':scope>.ocExpNote9014'))hub.after(expNote('groups'))}
  if(r==='groups'&&a&&!m.querySelector('.ocExpPill9014')){const nav=m.querySelector('.gx-nav');if(nav){const s=document.createElement('span');s.className='ocExpPill9014';s.innerHTML=ic('flask')+'실험 기능';nav.append(s)}}
