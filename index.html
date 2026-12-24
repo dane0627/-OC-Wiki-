@@ -1890,7 +1890,7 @@ body:has(.ocTReader8920) .ocFoot9002{padding-bottom:60px}
 .ocAsk9003 h2{font-size:19px!important;margin:0 0 8px!important;border:0!important;padding:0!important}
 .ocAsk9003 p{font-size:14.5px;color:var(--ink);margin:0 0 6px;line-height:1.5;word-break:keep-all}
 .ocAsk9003 small{display:block;font-size:12.5px;color:var(--muted);margin:0 0 18px;word-break:keep-all}
-.ocAskBtns9003{display:grid;grid-template-columns:1fr 1.4fr;gap:8px}
+.ocAsk9003 small:has(+.ocAskSkip9030){margin-bottom:10px} .ocAskSkip9030{display:flex;align-items:center;justify-content:center;gap:7px;min-height:36px;margin:0 0 10px;font-size:13.5px;color:var(--muted);cursor:pointer} .ocAskSkip9030 input{width:17px!important;height:17px!important;min-height:0!important;margin:0!important;accent-color:#2859d9} .ocAskBtns9003{display:grid;grid-template-columns:1fr 1.4fr;gap:8px}
 .ocAskBtns9003 button{min-height:46px;border-radius:10px;font-size:15px;font-weight:650;cursor:pointer;font-family:inherit}
 .ocAskNo9003{border:0;background:var(--soft);color:var(--ink)}
 .ocAskYes9003{border:0;background:#2859d9;color:#fff}
@@ -5427,7 +5427,7 @@ function policyOpen8832(key='terms'){
 function policyButtons8832(){return Object.entries(policy8832).map(([id,p])=>`<button type="button" class="policyLink8832" data-policy8832="${id}">${esc(p.title)}</button>`).join('')}
 function policyBind8832(root){root?.querySelectorAll('[data-policy8832]').forEach(b=>b.onclick=()=>policyOpen8832(b.dataset.policy8832))}
 if(!portable87){
- const foot=document.querySelector('.foot');if(foot){foot.innerHTML=`<div class="policyFoot8832"><div class="policyFootLinks8832">${policyButtons8832()}</div><div>© 2026 dane0627 · <a href="https://x.com/dane0627" target="_blank" rel="noopener noreferrer">문의: @dane0627</a> · 9.0.29</div><div class="policyIndependent8832">나무위키 및 그 운영사와 무관한 독립적인 창작 위키입니다.</div></div>`;policyBind8832(foot)}
+ const foot=document.querySelector('.foot');if(foot){foot.innerHTML=`<div class="policyFoot8832"><div class="policyFootLinks8832">${policyButtons8832()}</div><div>© 2026 dane0627 · <a href="https://x.com/dane0627" target="_blank" rel="noopener noreferrer">문의: @dane0627</a> · 9.0.30</div><div class="policyIndependent8832">나무위키 및 그 운영사와 무관한 독립적인 창작 위키입니다.</div></div>`;policyBind8832(foot)}
  const oldSettings8832=settings8828;settings8828=function(){oldSettings8832();const sec=document.createElement('section');sec.className='pref8828';sec.innerHTML=`<h3>서비스 정책 및 문의</h3><div class="policyFootLinks8832">${policyButtons8832()}</div>`;$('modalbox').append(sec);policyBind8832(sec)};$('settings8828').onclick=settings8828;
  const oldAccount8832=accountPage88;accountPage88=function(){oldAccount8832();const sec=document.createElement('section');sec.className='editpanel';sec.innerHTML=`<h3>서비스 정책 및 문의</h3><div class="policyFootLinks8832">${policyButtons8832()}</div>`;$('main').append(sec);policyBind8832(sec)};
 }
@@ -8135,6 +8135,7 @@ const thumb=d=>{const t=E('span','ocPubThumb9002');let src='';try{src=safeImg(d?
 
 /* ---------- 저장 직후: 공개 위키에도 올릴까요? ---------- */
 window.ocAskPublish9003=function(id){
+  try{if(localStorage.getItem('ocwiki.askPublishOff9030')==='1')return}catch{}
   let d=null;try{d=db.docs.find(x=>x.id===id)}catch{}
   const title=String(d?.title||'이 문서');
   showModal('<section class="ocAsk9003" role="alertdialog" aria-labelledby="ocAskTitle9003" aria-describedby="ocAskText9003"></section>');
@@ -8144,9 +8145,10 @@ window.ocAskPublish9003=function(id){
   const p=E('p','','‘'+title+'’'+josa(title,'을','를').slice(title.length)+' 공개 위키 목록에 올리면 누구나 읽을 수 있어요.');p.id='ocAskText9003';
   const small=E('small','','나중에 문서 화면의 ‘공개 위키’ 버튼으로도 올릴 수 있어요.');
   const row=E('div','ocAskBtns9003');
-  const no=B('ocAskNo9003','아니요',()=>closeModal());
+  const skip=E('label','ocAskSkip9030'),check=E('input');check.type='checkbox';skip.append(check,E('span','','다시 묻지 않기'));
+  const no=B('ocAskNo9003','아니요',()=>{if(check.checked)try{localStorage.setItem('ocwiki.askPublishOff9030','1')}catch{}closeModal()});
   const yes=B('ocAskYes9003','예, 올릴게요',()=>{closeModal();publish8834(id,'partial')});
-  row.append(no,yes);box.append(ic,h,p,small,row);
+  row.append(no,yes);box.append(ic,h,p,small,skip,row);
   setTimeout(()=>yes.focus({preventScroll:true}),30);
 };
 
@@ -9735,7 +9737,7 @@ const rows=[["특수 기능","Special feature","特殊機能","特殊功能"],
 ["7. 문의","7. Contact","7. お問い合わせ","7. 联系方式"],
 ["문의·불만·이의 제기:","Questions, complaints and appeals:","お問い合わせ・苦情・異議申し立て:","咨询、投诉与申诉："],
 ["공개 콘텐츠와 거래","Public content and transactions","公開コンテンツと取引","公开内容与交易"],
-["공개 위키에 올리기","Publish to public wikis","公開Wikiに載せる","发布到公开维基"],
+["공개 위키에도 올릴까요?","Publish it to public wikis too?","公開Wikiにも載せますか？","也要发布到公开维基吗？"], ["나중에 문서 화면의 ‘공개 위키’ 버튼으로도 올릴 수 있어요.","You can also publish later with the public wiki button on the page.","あとで文書画面の「公開Wiki」ボタンからも載せられます。","之后也可以用文档页面的“公开维基”按钮发布。"], ["예, 올릴게요","Yes, publish","はい、載せます","好，发布"], ["아니요","No","いいえ","不用"], ["다시 묻지 않기","Don't ask again","今後は表示しない","不再询问"], ["공개 위키에 올리기","Publish to public wikis","公開Wikiに載せる","发布到公开维基"],
 ["공개 관리","Manage publishing","公開の管理","公开管理"],
 ["고른 문서만","Only selected pages","選んだ文書だけ","仅所选文档"],
 ["모든 문서","All pages","すべての文書","所有文档"],
