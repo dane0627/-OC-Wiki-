@@ -6,6 +6,8 @@ part of this repository: /guide/, /examples/, /sheet-maker.html and
 /wiki-templates.html fall back to the wiki home page there. Until the Pages
 build settings include them, the worker serves copies of these files.
 
+It also copies privacy.html, terms.html and account-deletion.html.
+
 Run after editing any of these files, and after refresh-security-headers.py:
 
     python3 refresh-security-headers.py
@@ -81,10 +83,20 @@ def generated():
     return (BEGIN + '\nconst staticPages8918=Object.freeze(' + data + ');\n' + END)
 
 
+def policies(worker):
+    """약관·처리방침·계정 삭제 안내도 저장소의 파일과 같은 내용으로 맞춘다."""
+    head = 'const playPolicyPages8917=Object.freeze('
+    a = worker.index(head)
+    b = worker.index(');\n', a)
+    names = json.loads(worker[a + len(head):b]).keys()
+    data = json.dumps({n: (ROOT / n).read_text(encoding='utf-8') for n in names}, ensure_ascii=False, separators=(',', ':'))
+    return worker[:a] + head + data + worker[b:]
+
+
 def main():
     worker = (ROOT / '_worker.js').read_text(encoding='utf-8')
     a, b = worker.index(BEGIN), worker.index(END) + len(END)
-    new = worker[:a] + generated() + worker[b:]
+    new = policies(worker[:a] + generated() + worker[b:])
     routes = json.loads((ROOT / '_routes.json').read_text(encoding='utf-8'))
     missing = [r for r in ROUTES if r not in routes['include']]
     if '--check' in sys.argv:
