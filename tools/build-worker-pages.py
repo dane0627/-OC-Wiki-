@@ -62,6 +62,16 @@ def pages():
     for folder in ['ja', 'en']:
         for f in sorted((ROOT / folder).glob('*.jpg')):
             table[f'/{folder}/{f.name}'] = ['image/jpeg', base64.b64encode(f.read_bytes()).decode(), '', 1]
+    # 공식 예시: 앱이 읽는 문서 자료와 그림, 소리
+    for f in sorted((ROOT / 'examples/data').glob('*.json')):
+        table[f'/examples/data/{f.name}'] = ['application/json; charset=utf-8', f.read_text(encoding='utf-8'), '']
+    for f in sorted((ROOT / 'examples/img').iterdir()):
+        kind = {'.webp': 'image/webp', '.mp3': 'audio/mpeg'}.get(f.suffix)
+        if kind:
+            table[f'/examples/img/{f.name}'] = [kind, base64.b64encode(f.read_bytes()).decode(), '', 1]
+    # 9.0.24에 내린 예시 주소는 새 목록으로 보낸다
+    for old in ['eilin-hart', 'hourglass-club', 'lilac-station', 'nova-7', 'seo-haneul', 'skyland-archipelago']:
+        table[f'/examples/{old}/'] = ['redirect', '/examples/']
     return table
 
 
