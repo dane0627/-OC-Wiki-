@@ -32,7 +32,9 @@
     "/ja/*",
     "/en",
     "/en/*",
-    "/api/tr"
+    "/api/tr",
+    "/api/img",
+    "/i/*"
   ],
   "exclude": []
 }
