@@ -34,7 +34,7 @@
   Content-Security-Policy: script-src 'sha256-AcBJFvVEKxjOVyxfolsvtbeuE+6vtN2SOqpVd2eE3Jw=' 'sha256-sia3uhUky2emNNNsZSS+cmTIstdhM4OUfNu4zHy854U=' https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js; script-src-attr 'none'; object-src 'none'; base-uri 'none'; frame-ancestors 'self'; form-action 'self';
 
 /home.html
-  Content-Security-Policy: script-src 'sha256-V6cyj6ZjtE6Z93TV1RcVH+ybdaKnfpDsUXHLK5LdRi4='; frame-src https://www.youtube-nocookie.com; script-src-attr 'none'; object-src 'none'; base-uri 'none'; frame-ancestors 'self'; form-action 'self';
+  Content-Security-Policy: script-src 'sha256-dFXv6AkHTu5BwjMwRfLmSXn1sAq9pwyblsdd5kP2p4g='; frame-src https://www.youtube-nocookie.com; script-src-attr 'none'; object-src 'none'; base-uri 'none'; frame-ancestors 'self'; form-action 'self';
 
 /sw.js
   Cache-Control: no-cache, max-age=0, must-revalidate
