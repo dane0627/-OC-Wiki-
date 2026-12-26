@@ -32,7 +32,10 @@
     "/ja/*",
     "/en",
     "/en/*",
-    "/api/tr"
+    "/api/tr",
+    "/home",
+    "/home/*",
+    "/home-assets/*"
   ],
   "exclude": []
 }

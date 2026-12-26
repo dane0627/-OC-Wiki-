@@ -12,7 +12,7 @@ class Scripts(HTMLParser):
  def handle_endtag(self,t):
   if t=='script' and self.on:self.s.append(''.join(self.buf));self.on=False
 with tempfile.TemporaryDirectory() as tmp:
- for name in ['index.html','admin.html','sheet-maker.html']:
+ for name in ['index.html','admin.html','sheet-maker.html','home.html']:
   p=Scripts();p.feed((root/name).read_text());
   for i,s in enumerate(p.s):
    f=Path(tmp)/f'{i}.js';f.write_text(s);subprocess.run(['node','--check',str(f)],check=True,capture_output=True)

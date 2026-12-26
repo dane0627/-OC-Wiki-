@@ -32,7 +32,7 @@ common = '''/*
   Permissions-Policy: camera=(), geolocation=()
 '''
 headers = common
-for filename, paths in [('index.html', ['/', '/index', '/index.html']), ('admin.html', ['/admin', '/admin.html']), ('sheet-maker.html', ['/sheet-maker', '/sheet-maker.html'])]:
+for filename, paths in [('index.html', ['/', '/index', '/index.html']), ('admin.html', ['/admin', '/admin.html']), ('sheet-maker.html', ['/sheet-maker', '/sheet-maker.html']), ('home.html', ['/home.html'])]:
     parser = ScriptCollector()
     parser.feed((ROOT / filename).read_text(encoding='utf-8'))
     hashes = ["'sha256-" + b64encode(sha256(script.encode('utf-8')).digest()).decode() + "'" for script in parser.scripts]
@@ -53,6 +53,9 @@ for filename, paths in [('index.html', ['/', '/index', '/index.html']), ('admin.
         policy += " https://static.cloudflareinsights.com https://pagead2.googlesyndication.com https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js; worker-src 'self' blob:;"
     elif filename == 'sheet-maker.html':
         policy += ' https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js;'
+    elif filename == 'home.html':
+        # 내 홈페이지(/home/아이디): 유튜브만 안에서 재생한다
+        policy += '; frame-src https://www.youtube-nocookie.com;'
     else:
         policy += ' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com;' 
     policy += " script-src-attr 'none'; object-src 'none'; base-uri 'none'; frame-ancestors " + ("'none'" if filename == 'admin.html' else "'self'") + "; form-action " + ("'none'" if filename == 'admin.html' else "'self'") + ';'
@@ -67,4 +70,4 @@ for filename, paths in [('index.html', ['/', '/index', '/index.html']), ('admin.
             headers += '  Cache-Control: no-store\n  X-Robots-Tag: noindex, nofollow, noarchive\n'
 headers += '\n/sw.js\n  Cache-Control: no-cache, max-age=0, must-revalidate\n'
 (ROOT / '_headers').write_text(headers, encoding='utf-8')
-print('Updated _headers for all three pages.')
+print('Updated _headers for all pages.')
