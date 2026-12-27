@@ -37,7 +37,11 @@
     "/home/*",
     "/home-assets/*",
     "/api/share/*",
-    "/api/strip"
+    "/api/strip",
+    "/",
+    "/index",
+    "/index.html",
+    "/home.html"
   ],
   "exclude": []
 }
