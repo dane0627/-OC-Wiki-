@@ -1127,7 +1127,7 @@ function pal(s){
  return {c1,c2,c3:mix(c1,'#ffffff',.88),k1:ink(c1),k2:ink(c2),lk:lum(c1)<.2?c1:mix(c1,'#000000',.35),c1d:mix(c1,'#000000',.25),c1x:mix(c1,'#000000',.74),c1l:mix(c1,'#ffffff',.22),c2l:mix(c2,'#ffffff',.38),all:base};
 }
 function V(s){const p=pal(s);const k1a=p.k1==='#ffffff'?'rgba(255,255,255,.3)':'rgba(0,0,0,.2)';return {p,style:`--c1:${p.c1};--c2:${p.c2};--c3:${p.c3};--k1:${p.k1};--k2:${p.k2};--lk:${p.lk};--c1d:${p.c1d};--c1x:${p.c1x};--c1l:${p.c1l};--c2l:${p.c2l};--k1a:${k1a}`};}
-function ph(bg,fg){const s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 380" preserveAspectRatio="xMidYMid slice"><rect width="300" height="380" fill="${bg}"/><circle cx="150" cy="150" r="66" fill="${fg}"/><path d="M28 380c0-92 54-152 122-152s122 60 122 152z" fill="${fg}"/></svg>`;return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);}
+function ph(bg,fg){const s=`<svg xmlns="http://www.w3.org/2000/svg" width="300" height="380" viewBox="0 0 300 380" preserveAspectRatio="xMidYMid slice"><rect width="300" height="380" fill="${bg}"/><circle cx="150" cy="150" r="66" fill="${fg}"/><path d="M28 380c0-92 54-152 122-152s122 60 122 152z" fill="${fg}"/></svg>`;return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);}
 const raster=v=>typeof v==='string'&&/^data:image\/(png|jpeg|webp|gif|bmp|avif);base64,[a-z0-9+/=]+$/i.test(v)?v:'';
 let IMGV={src:'',gray:'',dither:''};
 function imgBg(s,kind,p){
@@ -2348,6 +2348,8 @@ function closeMod(){mod.classList.remove('on');if(URLX){URL.revokeObjectURL(URLX
 $('#modX').addEventListener('click',closeMod);
 mod.addEventListener('click',e=>{if(e.target===mod)closeMod();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&mod.classList.contains('on'))closeMod();});
+// html2canvas는 배경이 있는 inline-block 안의 블록 글자를 배경보다 먼저 그려 지워 버린다. 층을 따로 만들어 막는다.
+function layers9051(root){for(const n of root.querySelectorAll('*')){const c=getComputedStyle(n);if(!/^inline-(block|flex|grid|table)$/.test(c.display)||c.position!=='static'||!n.firstElementChild)continue;if([...n.querySelectorAll('*')].some(x=>getComputedStyle(x).position==='absolute'))continue;n.style.position='relative';n.style.zIndex='0'}}
 $('#go').addEventListener('click',async()=>{
  const go=$('#go');go.disabled=true;$('#modMsg').textContent='';$('#modSave').hidden=true;$('#modHint').hidden=true;
  $('#modImg').textContent='이미지를 만드는 중…';$('#modShare8864').hidden=true;$('#modWiki8915').hidden=true;openMod();
@@ -2355,9 +2357,9 @@ $('#go').addEventListener('click',async()=>{
  try{
   save();await fonts8863();await wait8863(makeVariants(),5000).catch(()=>{});
   holder=document.createElement('div');holder.className='cap';holder.innerHTML=sheetHTML();document.body.appendChild(holder);window.sheetPaint9018?.();
-  const el=holder.firstElementChild;await fonts8863();
+  const el=holder.firstElementChild;layers9051(el);await fonts8863();
   const w=el.offsetWidth,h=el.offsetHeight;if(!w||!h)throw Error('empty');
-  const want=$('#hi').checked?2:1,scale=Math.min(want,8192/w,8192/h,Math.sqrt(16000000/(w*h)));
+  const want=$('#hi').checked?2:1,scale=Math.min(want,8192/w,16000/h,Math.sqrt(16700000/(w*h)));
   if(scale<=0)throw Error('size');
   let canvas;try{await loadH2C();canvas=await wait8863(window.html2canvas(el,{scale,backgroundColor:null,useCORS:true,logging:false,imageTimeout:4000}),15000);}catch{canvas=await nativeSheet8863(el,scale);$('#modMsg').textContent='브라우저 내장 변환으로 저장했어요. 외부 글꼴은 기본 글꼴로 대체될 수 있어요.';}
   try{BLOB=await new Promise(r=>canvas.toBlob(r,'image/png'));}catch{canvas=await nativeSheet8863(el,scale);BLOB=await new Promise(r=>canvas.toBlob(r,'image/png'));}
@@ -2380,7 +2382,7 @@ $('#modSave').addEventListener('click',async()=>{
 $('#modShare8864').addEventListener('click',async()=>{if(!BLOB)return;try{const f=new File([BLOB],fname('png'),{type:'image/png'});await navigator.share({files:[f]});if(MODE!=='comm')homeInbox9042(BLOB);}catch(e){if(e.name!=='AbortError')$('#modMsg').textContent='공유가 지원되지 않아요. PNG 파일로 저장하거나 이미지를 길게 눌러 주세요.';}});
 
 // Create a bounded-size public preview from the user's exported sheet.
-$('#modWiki8915').addEventListener('click',async()=>{if(!BLOB)return;let b=$('#modWiki8915');b.disabled=true;let u=URL.createObjectURL(BLOB);try{let im=new Image();im.src=u;await im.decode();let c=document.createElement('canvas'),data='';const pack=max=>{let k=Math.min(1,2160/im.naturalWidth,9000/im.naturalHeight),last=max;for(let n=0;n<14;n++){c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(im,0,0,c.width,c.height);for(const q of [.92,.86,.8]){const t=c.toDataURL('image/webp',q);if(/^data:image\/(webp|jpeg|png);base64,/.test(t)&&t.length<=max)return t;last=t.length}k*=Math.min(.9,Math.sqrt(max/last)*.97)}return ''};data=pack(2300000);if(!data)throw Error('size');let ret={};try{ret=JSON.parse(sessionStorage.getItem('ocwiki-sheet-return-v2')||'{}')}catch{}let p={title:String(S.name||'시트').slice(0,100),image:data,sourceId:ret.sourceId||'',scope:ret.scope||''};if(window.parent!==window){if(typeof parent.ocSheetPublish8915!=='function'||!parent.ocSheetPublish8915(p,window))throw Error('parent');return}try{sessionStorage.setItem('ocwiki-sheet-publish-v1',JSON.stringify(p));}catch{p.image=pack(640000);if(!p.image)throw Error('size');sessionStorage.setItem('ocwiki-sheet-publish-v1',JSON.stringify(p));}location.assign(new URL('index.html#home',location.href).href)}catch(e){$('#modMsg').textContent='공개 등록을 시작할 수 없어요. 위키에서 시트 메이커를 다시 열거나 이미지 크기를 줄여 주세요.'}finally{URL.revokeObjectURL(u);b.disabled=false}});
+$('#modWiki8915').addEventListener('click',async()=>{if(!BLOB)return;let b=$('#modWiki8915');b.disabled=true;let u=URL.createObjectURL(BLOB);try{let im=new Image();im.src=u;await im.decode();let c=document.createElement('canvas'),data='';const pack=max=>{let k=Math.min(1,2160/im.naturalWidth,16000/im.naturalHeight),last=max;for(let n=0;n<14;n++){c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(im,0,0,c.width,c.height);for(const q of [.92,.86,.8]){const t=c.toDataURL('image/webp',q);if(/^data:image\/(webp|jpeg|png);base64,/.test(t)&&t.length<=max)return t;last=t.length}k*=Math.min(.9,Math.sqrt(max/last)*.97)}return ''};data=pack(2300000);if(!data)throw Error('size');let ret={};try{ret=JSON.parse(sessionStorage.getItem('ocwiki-sheet-return-v2')||'{}')}catch{}let p={title:String(S.name||'시트').slice(0,100),image:data,sourceId:ret.sourceId||'',scope:ret.scope||''};if(window.parent!==window){if(typeof parent.ocSheetPublish8915!=='function'||!parent.ocSheetPublish8915(p,window))throw Error('parent');return}try{sessionStorage.setItem('ocwiki-sheet-publish-v1',JSON.stringify(p));}catch{p.image=pack(640000);if(!p.image)throw Error('size');sessionStorage.setItem('ocwiki-sheet-publish-v1',JSON.stringify(p));}location.assign(new URL('index.html#home',location.href).href)}catch(e){$('#modMsg').textContent='공개 등록을 시작할 수 없어요. 위키에서 시트 메이커를 다시 열거나 이미지 크기를 줄여 주세요.'}finally{URL.revokeObjectURL(u);b.disabled=false}});
 /* ---------- OC WIKI direct import ---------- */
 let handed=false;
 try{
