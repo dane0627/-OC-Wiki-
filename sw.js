@@ -21,7 +21,7 @@ self.addEventListener('fetch',event=>{
  const req=event.request,url=new URL(req.url);
  if(req.method!=='GET'||url.origin!==ROOT.origin)return;
  // No caching of API requests, public-server lists, shared URL query strings or private data.
- if(req.mode==='navigate'&&!url.search&&(url.pathname===ROOT.pathname||url.pathname===new URL(SHELL).pathname)){
+ if(req.mode==='navigate'&&(!url.search||url.search==='?platform=android')&&(url.pathname===ROOT.pathname||url.pathname===new URL(SHELL).pathname)){
   event.respondWith((async()=>{
    const cache=await caches.open(CACHE);
    try{const response=await fetch(req,{cache:'no-cache'});if(response.ok&&!response.redirected&&response.headers.get('content-type')?.includes('text/html')){try{event.waitUntil(cache.put(SHELL,response.clone()).catch(()=>{}))}catch{}}return response;}

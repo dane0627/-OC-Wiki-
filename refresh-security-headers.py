@@ -28,8 +28,8 @@ common = '''/*
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
   X-Frame-Options: SAMEORIGIN
-  Strict-Transport-Security: max-age=31536000
-  Permissions-Policy: camera=(), geolocation=()
+  Strict-Transport-Security: max-age=63072000; includeSubDomains
+  Permissions-Policy: camera=(), geolocation=(), payment=(), usb=(), serial=(), hid=(), midi=(), magnetometer=(), gyroscope=(), accelerometer=(), display-capture=(), browsing-topics=()
 '''
 headers = common
 for filename, paths in [('index.html', ['/', '/index', '/index.html']), ('admin.html', ['/admin', '/admin.html']), ('sheet-maker.html', ['/sheet-maker', '/sheet-maker.html']), ('home.html', ['/home.html'])]:

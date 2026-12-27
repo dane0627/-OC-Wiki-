@@ -1,0 +1,4 @@
+Contact: https://x.com/dane0627
+Expires: 2027-12-26T00:00:00Z
+Preferred-Languages: ko, en
+Canonical: https://oc-wiki-a4c.pages.dev/.well-known/security.txt
