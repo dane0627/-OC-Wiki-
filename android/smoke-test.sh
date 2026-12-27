@@ -5,6 +5,7 @@ P=app.ocwiki.android
 mkdir -p out
 adb install -r debug.apk
 adb shell cmd uimode night yes
+for a in $P com.android.chrome; do adb shell cmd locale set-app-locales $a --user 0 --locales ko-KR; done
 # 시험용 앱은 스토어 서명이 없어 주소 증명을 통과할 수 없으므로, 에뮬레이터의 크롬에서만 증명을 건너뛴다.
 adb shell "echo '_ --disable-fre --no-default-browser-check --no-first-run --disable-digital-asset-link-verification-for-url=\"https://oc-wiki-a4c.pages.dev\"' > /data/local/tmp/chrome-command-line"
 adb shell am set-debug-app --persistent com.android.chrome
@@ -12,7 +13,7 @@ adb shell dumpsys package com.android.chrome | grep -m1 versionName | tee out/ch
 adb logcat -c
 shot() { adb exec-out screencap -p > "out/$1.png"; }
 adb shell am start -W -n $P/.MainActivity | tee out/start.txt
-sleep 1; shot 1-start
+shot 1-start
 sleep 25; shot 2-home
 adb shell dumpsys activity activities | grep -E 'topResumedActivity|mResumedActivity|Hist ' | head -20 > out/activities.txt
 adb shell input keyevent KEYCODE_BACK; sleep 3; adb shell input keyevent KEYCODE_BACK; sleep 3; shot 3-back
