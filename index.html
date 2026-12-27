@@ -5200,6 +5200,7 @@ function guide9(){const K=s=>`<button type="button" class="g9key g9jump8823">${s
  [17,'이메일 인증 · 기기 간 동기화',`<p>기존 계정이나 게스트 문서는 인증 없이 계속 사용할 수 있어요. 이메일 인증은 공용 서버 동기화, 비공개 백업, 공개 프로필, 구매, 공동편집에 필요해요.</p><ol><li>마이페이지에서 공용 서버 계정 연결을 선택해요.</li><li>가입한 이메일로 받은 인증 링크를 일반 브라우저에서 열고 로그인해요.</li><li>계정 기반 동기화를 연결하고 최초 동기화 결과를 확인해요. 다른 기기에서는 같은 계정으로 로그인해 연결해요.</li></ol><p>이메일 인증만으로 모든 문서가 자동 백업되는 것은 아니에요. 동기화 설정과 성공 상태를 확인하고 JSON 백업도 보관하세요.</p><a class="btn" href="#account88">마이페이지 열기</a> <a class="btn" href="#cloud">서버 연결 설정</a>`],
  [18,'공개 위키 · 공유 범위 설정',`<p>전체 공개, 일부 공개, 비공개, 링크 전용을 구분해요. 공개 탐색에 등록하면 다른 창작자가 찾아볼 수 있어요. 공유 링크를 만들기 전에 선택된 문서와 공개 범위를 확인해요.</p><p>링크 전용은 링크를 가진 사람이 열 수 있는 방식이에요. 공유한 내용의 복사본까지 회수할 수 있는 것은 아니므로 비밀 정보는 공유하지 마세요.</p><a class="btn" href="#community">공개 위키 둘러보기</a>`],
  [19,'구글 검색용 문서 주소',`<ol><li>개인 문서의 <b>검색 공개 주소</b>를 눌러요. 공용 이메일 인증 계정이 필요해요.</li><li>공개할 제목과 본문을 직접 확인하고 검색 공개에 동의해요.</li><li>생성된 /w/ 주소를 복사해 공유해요. 공개 위키 목록에도 자동으로 올라가요.</li></ol><p class="g9note">검색 공개 페이지는 텍스트 사본이에요. 원본을 수정하거나 삭제해도 사본은 자동 변경되지 않아요. 관리 → 검색 공개 문서 관리에서 갱신·공개 중단을 해 주세요. 공개 중단 후 검색 결과가 사라지기까지 시간이 걸릴 수 있어요.</p><a class="btn" href="#manage">문서 관리</a>`],
+ [20,'커뮤 그룹 위키 · 통합 관계도',`<ol><li>공개위키 → 공개편집 → 커뮤그룹을 선택한 뒤 그룹을 개설하거나 초대 코드로 참가해요.</li><li>닉네임과 캐릭터 문서를 등록해요. 개인 문서는 텍스트 사본으로 가져올 수 있어요.</li><li>관계도에서 캐릭터 사이의 관계를 추가하고 문서를 열람해요.</li></ol><p>그룹 운영자는 참가자와 모든 그룹 문서를 관리해요. 참가자는 자신의 문서와 자신의 캐릭터 관계를 수정할 수 있어요. 그룹은 비공개이며 탈퇴 또는 내보내기 시 해당 참가자의 그룹 문서와 연결 관계가 삭제돼요. 개인 원본은 유지돼요.</p><a class="btn" href="#community">공개위키 / 공개편집 열기</a>`],
  [21,'공동편집 작업공간',`<p>공용 계정을 연결한 뒤 공동편집 작업공간을 만들어요. 초대할 사람의 계정 ID를 등록하고, 함께 작업할 개인 문서를 선택해 복사해요.</p><p>초대된 편집자는 공동 문서를 열고 수정할 수 있어요. 다른 사람이 먼저 저장했다면 문서를 다시 열고 변경사항을 확인해 주세요. 실시간 글자 단위 공동편집은 아니에요. 공동 문서의 개인 원본은 별도로 유지돼요.</p><a class="btn" href="#team8814">공동편집 열기</a>`],
  [22,'상점 · 테마 · 광고 · 후원',`<p>로그인하지 않아도 모든 테마를 무료로 미리 보고 적용할 수 있어요. 광고 신청에는 공용 이메일 인증 계정이 필요해요.</p><p>광고는 24시간당 990원이며 결제 확인 후 선택한 위치에 노출돼요. 예약 상태와 운영자 승인 여부는 신청 내역에서 확인해요. 후원은 선택 사항이에요.</p><button type="button" class="btn" data-guide-shop8863="shop">상점 열기</button> <button type="button" class="btn" data-guide-shop8863="ad">광고 예약</button>`],
  [23,'창작자 공개 프로필',`<p>공용 계정을 연결한 뒤 마이페이지에서 프로필 이름, 소개, 프로필 사진, 배너와 테마를 꾸밀 수 있어요. 공개에 동의하면 다른 이용자가 공개 문서와 공개 댓글을 볼 수 있어요. 공개를 원하지 않으면 비공개로 유지해요.</p><a class="btn" href="#account88">마이페이지</a>`],
@@ -5455,7 +5456,7 @@ function policyOpen8832(key='terms'){
 function policyButtons8832(){return Object.entries(policy8832).map(([id,p])=>`<button type="button" class="policyLink8832" data-policy8832="${id}">${esc(p.title)}</button>`).join('')}
 function policyBind8832(root){root?.querySelectorAll('[data-policy8832]').forEach(b=>b.onclick=()=>policyOpen8832(b.dataset.policy8832))}
 if(!portable87){
- const foot=document.querySelector('.foot');if(foot){foot.innerHTML=`<div class="policyFoot8832"><div class="policyFootLinks8832">${policyButtons8832()}</div><div>© 2026 dane0627 · <a href="https://x.com/dane0627" target="_blank" rel="noopener noreferrer">문의: @dane0627</a> · 9.0.53</div><div class="policyIndependent8832">나무위키 및 그 운영사와 무관한 독립적인 창작 위키입니다.</div></div>`;policyBind8832(foot)}
+ const foot=document.querySelector('.foot');if(foot){foot.innerHTML=`<div class="policyFoot8832"><div class="policyFootLinks8832">${policyButtons8832()}</div><div>© 2026 dane0627 · <a href="https://x.com/dane0627" target="_blank" rel="noopener noreferrer">문의: @dane0627</a> · 9.0.54</div><div class="policyIndependent8832">나무위키 및 그 운영사와 무관한 독립적인 창작 위키입니다.</div></div>`;policyBind8832(foot)}
  const oldSettings8832=settings8828;settings8828=function(){oldSettings8832();const sec=document.createElement('section');sec.className='pref8828';sec.innerHTML=`<h3>서비스 정책 및 문의</h3><div class="policyFootLinks8832">${policyButtons8832()}</div>`;$('modalbox').append(sec);policyBind8832(sec)};$('settings8828').onclick=settings8828;
  const oldAccount8832=accountPage88;accountPage88=function(){oldAccount8832();const sec=document.createElement('section');sec.className='editpanel';sec.innerHTML=`<h3>서비스 정책 및 문의</h3><div class="policyFootLinks8832">${policyButtons8832()}</div>`;$('main').append(sec);policyBind8832(sec)};
 }
@@ -5595,7 +5596,7 @@ function wikiBotAnswer8876(q,doc=null,body=''){
  [/관계도|관계 추가/,'문서 편집의 관계도 영역에서 상대 캐릭터, 관계의 종류, 설명을 입력하세요.'],
  [/광고|홍보|배너 광고/,'창작 상점의 광고 의뢰에서 제목, 소개, HTTPS 홍보 주소와 예약 시간을 입력하세요. 배너를 선택하면 최대 3장까지 편집할 수 있습니다. 접수 후 운영자가 승인합니다.'],
  [/테마|꾸미기|색상|스티커/,'나의 위키 꾸미기 또는 문서 편집에서 색상과 정보표를 바꿀 수 있습니다. 창작 상점에서 무료 테마를 선택하세요.'],
- [/공동 편집|공동편집|그룹|커뮤/,'공동편집을 이용하려면 공용 서버 계정에 로그인하고 초대 및 권한을 확인하세요.'],
+ [/공동 편집|공동편집|그룹|커뮤/,'공동편집과 커뮤 그룹을 이용하려면 공용 서버 계정에 로그인하고 초대 및 권한을 확인하세요.'],
  [/이미지|사진|첨부|동영상|영상/,'대표 이미지는 정보표에서, 본문 이미지와 미디어는 본문 편집 도구에서 추가하세요. 이미지가 열리지 않으면 PNG 또는 JPG로 다시 저장해 보세요.'],
  [/목차|소제목|본문|문서 작성|편집|저장|edit/,'문서 제목과 종류를 선택하고 본문 항목을 작성하세요. 목차를 추가하거나 순서를 조정하고 미리보기 후 문서 저장을 누르세요.'],
  [/오류|버그|안 돼|안돼|안 되|실패|문의|error/,'정확한 오류 메시지, 기기 종류, 실행한 기능을 질문 게시판에 적어 주세요. 문서가 있다면 먼저 JSON 백업을 보관하세요.']
@@ -5698,7 +5699,7 @@ async function communityUnified8841(){
  const root=$('main'),epoch=++directoryEpoch88;
  root.innerHTML=`<div class="crumb"><a href="#home">${esc(T('home'))}</a> / ${esc(T('public'))}</div><h1>${esc(T('public'))}</h1><section data-catalog8840="1" class="unified8841"><div class="tools"><button class="btn primary" data-publish>${esc(T('publish'))}</button><button class="btn" type="button" data-publicedit8864>${esc(T('edit'))}</button><button class="btn" data-refresh>${esc(T('refresh'))}</button><button class="btn" data-favorite>${esc(T('fav'))}</button><button class="btn" data-creators>${esc(C.T('creators'))}</button><button class="btn" data-following>${esc(C.T('following'))}</button><button class="btn" data-alerts>${esc(C.T('alerts'))}</button></div><form class="tools" data-searchform><input type="search" name="q" maxlength="100" placeholder="${esc(T('searchHint'))}" aria-label="${esc(T('searchHint'))}" style="flex:1;min-width:100px"><button class="btn">${esc(T('search'))}</button></form><div class="tools"><label style="display:flex;align-items:center;gap:8px">${esc(T('sort'))}<select data-sort aria-label="${esc(T('sort'))}"><option value="latest">${esc(T('latest'))}</option><option value="new">${esc(C.T('newest'))}</option><option value="popular">${esc(T('popular'))}</option><option value="alpha">${esc(T('alpha'))}</option><option value="week">${esc(T('week'))}</option></select></label><button type="button" class="btn" data-random>${esc(T('random'))}</button><button type="button" class="btn" data-daily>${esc(C.T('daily'))}</button></div><p class="help" data-status role="status" aria-live="polite"></p><details data-failures8900 hidden class="editpanel"><summary>${esc(publicText8900('failures'))}</summary><div data-failure-lines8900></div><button class="btn" type="button" data-retry8900>${esc(publicText8900('retry'))}</button></details><div data-list></div><div class="tools" data-pages><button class="btn" data-prev>${esc(T('prev'))}</button><span data-page></span><button class="btn" data-next>${esc(T('next'))}</button></div><details class="editpanel" style="margin-top:16px"><summary>${esc(T('advanced'))}</summary><div class="tools"><button class="btn" data-go="servers88">${esc(T('servers'))}</button><button class="btn" data-go="cloud">${esc(T('cloud'))}</button></div><label>${esc(T('link'))}<input data-discoverlink placeholder="${esc(T('link'))}"></label><button class="btn" data-discover>${esc(T('discover'))}</button><p class="help" data-discoverstatus></p></details></section>`;
  const panel=root.querySelector('.unified8841'),sel=k=>panel.querySelector(k),list=sel('[data-list]'),status=sel('[data-status]'),form=sel('form');if(!C.enabled())for(const k of ['[data-creators]','[data-following]','[data-alerts]'])sel(k).hidden=true;
- sel('[data-publicedit8864]').addEventListener('click',()=>{navigate('team8814');});
+ sel('[data-publicedit8864]').addEventListener('click',()=>{showModal('<div class="crumb">공개위키 / 공개편집</div><h2>편집 방식 선택</h2><p class="help">선택한 작업공간은 초대된 이용자에게만 공개됩니다.</p><div class="editpanel"><h3>공동편집</h3><p>하나의 위키 문서를 함께 작성하고 수정합니다.</p><button type="button" class="btn primary" id="pickTeam8864">공동편집 작업공간</button></div><div class="editpanel"><h3>커뮤그룹</h3><p>참가자별 캐릭터 문서와 통합 관계도를 관리합니다.</p><button type="button" class="btn primary" id="pickGroup8864">커뮤그룹 선택</button></div><button type="button" class="btn" data-close>닫기</button>');$('pickTeam8864').onclick=()=>{closeModal();navigate('team8814')};$('pickGroup8864').onclick=()=>{closeModal();navigate('groups')};});
  const active=()=>epoch===directoryEpoch88&&route()[0]==='community'&&panel.isConnected;
  let entries=[],page=0,busy=false,fav=false,errors=0,warning='',requested=false,loaded=false,limit=30,likesOK=true,visible=[],following=null,failures=[];function failed8900(source,stage,e){errors++;failures.push({source:String(source||'외부 서버').slice(0,100),stage,reason:publicError8900(e)})}const sort=sel('[data-sort]');
  const favoriteSource={url:site8834};
@@ -6592,13 +6593,13 @@ if(!portable87){
   for(const d of data.docs){if(d.author_id!==data.uid)continue;const local=mine.get(String(d.title).trim());const src=local?safeImg(local.image):'';if(!src)continue;const t=await gxThumb(src);if(!t||t===faces[d.id])continue;try{await gxFaceRpc('set',{group:g,doc:d.id,image:t});faces[d.id]=t;gxFaceMem.set(g,faces);(slots.get(d.id)||[]).forEach(el=>gxPutFace(el,t))}catch{}}}
  const gxSlot=(slots,id,el)=>{if(!slots.has(id))slots.set(id,[]);slots.get(id).push(el);return el};
  function listView(r,data){r.classList.add('gx10');
-  const head=E('header',undefined,'gx-top');head.append(E('h1','내 커뮤'),document.createTextNode(''));if(!data.rows.length){location.replace('#board8834');return}r.append(head,E('p','자캐커뮤는 끝난 기능이에요. 전에 만든 커뮤만 여기에서 볼 수 있어요. 필요한 문서는 옮겨 두세요.','help'));
+  const head=E('header',undefined,'gx-top');head.append(E('h1','내 커뮤'),gxBtn('초대 코드 입력',gxJoin,'isLink'));r.append(head);
   const list=E('div',undefined,'gx-list');
   for(const g of data.rows){const b=E('button',undefined,'gx-item');b.type='button';b.onclick=()=>go(g.id);const tx=E('span',undefined,'gx-itemtx');const nm=E('strong',g.name);tx.append(nm,E('span',g.description||'소개가 아직 없어요','gx-sub'),E('span',g.is_owner?'멤버 '+g.members+'명, 내가 운영해요':'멤버 '+g.members+'명','gx-meta'));b.append(gxSq(g.name,g.id,'gx-sq isBig'),tx);b.insertAdjacentHTML('beforeend',gxIco(GXI.chev));list.append(b)}
-  const mk=E('button',undefined,'gx-item isMake');mk.type='button';mk.onclick=gxCreate;const plus=E('span',undefined,'gx-sq isBig isPlus');plus.innerHTML=gxIco(GXI.plus);const mt=E('span',undefined,'gx-itemtx');mt.append(E('strong','새 커뮤 만들기'),E('span','캐릭터와 관계를 함께 모을 비공개 공간이에요','gx-sub'));mk.append(plus,mt);
+  const mk=E('button',undefined,'gx-item isMake');mk.type='button';mk.onclick=gxCreate;const plus=E('span',undefined,'gx-sq isBig isPlus');plus.innerHTML=gxIco(GXI.plus);const mt=E('span',undefined,'gx-itemtx');mt.append(E('strong','새 커뮤 만들기'),E('span','캐릭터와 관계를 함께 모을 비공개 공간이에요','gx-sub'));mk.append(plus,mt);list.append(mk);
   r.append(list);
   if(!data.rows.length)r.append(E('p','초대 코드를 받았다면 오른쪽 위 \'초대 코드 입력\'으로 들어갈 수 있어요.','gx-fine'));
-  
+  r.append(E('p','계정당 5개, 커뮤마다 30명까지 함께할 수 있어요.','gx-fine'));
  }
  function gxCreate(){gxSheet('새 커뮤 만들기',box=>{const nm=input('',80),desc=area('',800),nick=input(gxMyName(),40),m=msg();desc.rows=3;nm.placeholder='예: 월하 검술학교';desc.placeholder='어떤 커뮤인지 짧게 알려 주세요';box.append(gxField('커뮤 이름',nm),gxField('소개',desc),gxField('커뮤에서 쓸 내 이름',nick),m,gxSubmit('만들기',async()=>{if(!nm.value.trim()){m.textContent='커뮤 이름을 써 주세요.';return}let a=await rpc('create',{title:nm.value,description:desc.value,name:nick.value});closeModal();pendingCode={id:a.id,code:a.invite};go(a.id)},m));nm.focus()},'초대받은 사람만 들어올 수 있어요.')}
  function gxJoin(){gxSheet('초대 코드 입력',box=>{const code=input('',64),name=input(gxMyName(),40),m=msg();code.placeholder='받은 초대 코드';box.append(gxField('초대 코드',code),gxField('커뮤에서 쓸 내 이름',name),m,gxSubmit('들어가기',async()=>{if(!code.value.trim()){m.textContent='초대 코드를 넣어 주세요.';return}let a=await rpc('join',{invite:code.value.trim(),name:name.value});closeModal();go(a.id)},m));code.focus()})}
@@ -8986,7 +8987,7 @@ function acts(p,quoted){const h=!!p.liked,r=!!p.reblogged;const n=v=>Number(v)>0
 /* ---------- 게시판 위 탭 줄 ---------- */
 const EXP='<em class="ocExpTag9014">실험</em>';
 function hubTabs(cur){const n=document.createElement('nav');n.className='ocHub9010';n.setAttribute('aria-label','게시판 메뉴');
- n.innerHTML=[['board8834','게시판',''],['tl','타임라인',EXP]].map(([r,l,x])=>`<a href="#${r}"${cur===r?' aria-current="page"':''}>${l}${x}</a>`).join('');return n}
+ n.innerHTML=[['board8834','게시판',''],['groups','자캐커뮤',EXP],['tl','타임라인',EXP],['pair',window.ocPairName9041?.()||'페어 문답',EXP]].map(([r,l,x])=>`<a href="#${r}"${cur===r?' aria-current="page"':''}>${l}${x}</a>`).join('');return n}
 function expNote(kind){const p=document.createElement('p');p.className='ocExpNote9014';
  p.innerHTML=ic('flask')+'<span>'+(kind==='tl'?'<b>실험 기능</b>이에요. 로그인한 사람끼리 글과 답글, 하트를 주고받아요. 바뀌거나 없어질 수 있어요.':'<b>실험 기능</b>이에요. 초대받은 사람끼리 캐릭터와 관계를 모아요. 바뀌거나 없어질 수 있어요.')+'</span>';return p}
 function navActive(){const r=R()[0];const ours=['tl','groups','pair'].includes(r);
@@ -8997,8 +8998,8 @@ function topNav(){const board=document.getElementById('boardNav8838');if(!board|
  const mk=(id,route,label,icon)=>{const b=document.createElement('button');b.type='button';b.id=id;b.className=board.className+' ocExpNav9014';b.title=label+' (실험 기능)';b.setAttribute('aria-label',label+', 실험 기능');b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" class="ocExpIco9014">'+IC[icon]+'</svg><span class="navText8829">'+label+'</span>'+EXP;b.onclick=()=>navigate(route);return b};
  /* 9.0.41 자캐커뮤·타임라인·페어 문답은 아직 실험 중이라 위쪽 메뉴에 두지 않고 게시판 탭에서만 연다 */}
 function decorate(){const m=main();if(!m)return;const [r,a]=R();topNav();if(!document.getElementById('ocNotify8897'))window.ocCommunity8897?.init();if(r!=='tl')m.classList.remove('ocTLpage9014');
- if(r==='board8834'&&!a){let hub=m.querySelector(':scope>.ocHub9010');if(!hub){hub=hubTabs(r);m.prepend(hub)}else if(m.firstElementChild!==hub)m.prepend(hub);
-  }
+ if((r==='board8834'&&!a)||(r==='groups'&&!a)||(r==='pair'&&!a)){let hub=m.querySelector(':scope>.ocHub9010');if(!hub){hub=hubTabs(r);m.prepend(hub)}else if(m.firstElementChild!==hub)m.prepend(hub);
+  if(r==='groups'&&!m.querySelector(':scope>.ocExpNote9014'))hub.after(expNote('groups'))}
  if(r==='groups'&&a&&!m.querySelector('.ocExpPill9014')){const nav=m.querySelector('.gx-nav');if(nav){const s=document.createElement('span');s.className='ocExpPill9014';s.innerHTML=ic('flask')+'실험 기능';nav.append(s)}}
  navActive()}
 
@@ -11817,7 +11818,7 @@ async function image(p,s){
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),20000);toast(L('이미지를 저장했어요.','Image saved.','画像を保存しました。','图片已保存。'));
 }
 /* ---------- 경로와 메뉴 ---------- */
-function view(){const [,a,b]=R();if(!a||a==='own'||a==='start'){location.replace('#board8834');return}half=false;scrollTo(0,0);if(a==='own')return ownPage();if(a==='start'){return SETS[b]?who({set:b},'a'):home()}if(a==='answer')return D?answer():home();return load(a)}
+function view(){const [,a,b]=R();half=false;scrollTo(0,0);if(!a)return home();if(a==='own')return ownPage();if(a==='start'){return SETS[b]?who({set:b},'a'):home()}if(a==='answer')return D?answer():home();return load(a)}
 const render0=render;render=function(){if(R()[0]!=='pair'){return render0.apply(this,arguments)}if(dirty&&!confirm(L('저장하지 않은 편집을 취소할까요?','Discard unsaved edits?','保存していない編集を破棄しますか？','放弃未保存的编辑吗？'))){history.back();return}dirty=false;draft=null;try{sidebar()}catch{}view();tick()};
 addEventListener('hashchange',()=>{if(R()[0]==='pair')render()});
 const EXP=()=>`<i class="ocExpTag9014">${L('실험','Beta','実験','实验')}</i>`;
@@ -12379,6 +12380,4 @@ html body #main#main .article.ocSheetDoc9050{border:0!important;background:none!
 .fxTalk{border-top:1px solid var(--line);margin:4px 0 8px;padding-top:8px}.fxTalk .pfC{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 9px;padding:5px 0}.fxTalk .pfC p{flex-basis:100%;margin:1px 0 0;overflow-wrap:anywhere;white-space:pre-wrap}.fxTalk .pfC a{color:var(--ink)}.fxTalk .pfC small{color:var(--muted);font-size:12.500px}.fxTalk .pfC button{border:0;background:none;color:var(--muted);font:inherit;font-size:12.500px;min-height:32px;padding:0 4px;text-decoration:underline}html body .fxTalk.fxTalk form{padding:0;margin-left:0;display:flex;gap:8px;align-items:flex-end;margin-top:6px}html body .fxTalk.fxTalk.fxTalk textarea{flex:1;margin:0;min-height:42px;border:1px solid var(--line)!important;border-radius:21px;padding:10px 15px;background:var(--paper);color:var(--ink);font:inherit;font-size:15px;line-height:1.4;resize:none}.fxTalk form button{flex:none;width:42px;height:42px;padding:0;border:0;border-radius:50%;background:var(--ink);color:var(--paper);display:grid;place-items:center;cursor:pointer}
 
 /* 9.0.52 프로필 공개 안내 */
-.tlPf9052{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;padding:12px 14px;border-bottom:1px solid var(--line)}.tlPf9052 p{flex:1 1 200px;margin:0;font-size:14.5px;line-height:1.5}.ask9052 ul{margin:10px 0 16px;padding-left:20px;line-height:1.7}.ask9052 [hidden]{display:none}
-
-.pq a[href="#pair"]{display:none!important}</style></body></html>
+.tlPf9052{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;padding:12px 14px;border-bottom:1px solid var(--line)}.tlPf9052 p{flex:1 1 200px;margin:0;font-size:14.5px;line-height:1.5}.ask9052 ul{margin:10px 0 16px;padding-left:20px;line-height:1.7}.ask9052 [hidden]{display:none}</style></body></html>
