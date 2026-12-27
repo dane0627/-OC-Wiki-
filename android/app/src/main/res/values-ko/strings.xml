@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">자캐위키</string>
+    <string name="slow">연결이 늦어지고 있어요. 다시 열거나 브라우저로 열어 주세요.</string>
+    <string name="no_browser">열 수 있는 브라우저가 없어요. 크롬을 설치하거나 켠 뒤 다시 열어 주세요.</string>
+    <string name="retry">다시 열기</string>
+    <string name="browser">브라우저로 열기</string>
+    <string name="sc_home">내 홈페이지</string>
+    <string name="sc_board">게시판</string>
+</resources>

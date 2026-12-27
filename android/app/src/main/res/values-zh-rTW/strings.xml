@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">自創角色維基</string>
+    <string name="slow">連線較慢。請重試，或用瀏覽器開啟。</string>
+    <string name="no_browser">沒有可用的瀏覽器。請安裝或啟用 Chrome 後再試一次。</string>
+    <string name="retry">重試</string>
+    <string name="browser">用瀏覽器開啟</string>
+    <string name="sc_home">我的主頁</string>
+    <string name="sc_board">討論區</string>
+</resources>

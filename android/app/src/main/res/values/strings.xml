@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">OC Wiki</string>
+    <string name="slow">The connection is slow. Try again or open it in your browser.</string>
+    <string name="no_browser">No browser is available. Install or enable Chrome, then try again.</string>
+    <string name="retry">Try again</string>
+    <string name="browser">Open in browser</string>
+    <string name="sc_home">My Homepage</string>
+    <string name="sc_board">Board</string>
+    <string name="asset_statements" translatable="false">[{\"relation\":[\"delegate_permission/common.handle_all_urls\"],\"target\":{\"namespace\":\"web\",\"site\":\"https://oc-wiki-a4c.pages.dev\"}}]</string>
+</resources>

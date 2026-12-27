@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.ocwiki.android",
+      "sha256_cert_fingerprints": [
+        "6A:90:CA:F5:74:89:67:B5:68:87:43:09:6E:8C:92:36:8F:78:B8:6D:8D:93:27:3A:89:DA:88:D9:3A:A4:EF:B0"
+      ]
+    }
+  }
+]

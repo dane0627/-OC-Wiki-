@@ -1,0 +1,8 @@
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="home" android:enabled="true" android:icon="@drawable/sc_home" android:shortcutShortLabel="@string/sc_home">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="app.ocwiki.android" android:targetClass="app.ocwiki.android.MainActivity" android:data="https://oc-wiki-a4c.pages.dev/home/?platform=android"/>
+    </shortcut>
+    <shortcut android:shortcutId="board" android:enabled="true" android:icon="@drawable/sc_board" android:shortcutShortLabel="@string/sc_board">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="app.ocwiki.android" android:targetClass="app.ocwiki.android.MainActivity" android:data="https://oc-wiki-a4c.pages.dev/?platform=android#board"/>
+    </shortcut>
+</shortcuts>

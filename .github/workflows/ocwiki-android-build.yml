@@ -1,0 +1,83 @@
+name: OC Wiki Android release candidate
+# 안드로이드 앱을 만들고, 안드로이드 16 기기에서 켜 본 뒤, 결과를 android-build 가지에 올린다.
+# 올라가는 파일은 서명하지 않은 것이라 그대로는 설치하거나 스토어에 올릴 수 없다.
+on:
+  push:
+    branches: [main]
+    paths: ['android/**', '.github/workflows/ocwiki-android-build.yml']
+  workflow_dispatch:
+concurrency:
+  group: ocwiki-android
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+      - name: Build
+        run: |
+          test -d "$ANDROID_HOME/platforms/android-36" || sdkmanager 'platforms;android-36'
+          test -d "$ANDROID_HOME/build-tools/36.0.0" || sdkmanager 'build-tools;36.0.0'
+          gradle -p android --no-daemon :app:lintRelease :app:bundleRelease :app:assembleRelease :app:assembleDebug
+          mkdir -p out
+          cp android/app/build/outputs/bundle/release/app-release.aab out/
+          cp android/app/build/outputs/apk/release/app-release-unsigned.apk out/
+          cp android/app/build/outputs/apk/debug/app-debug.apk debug.apk
+          cp android/app/build/reports/lint-results-release.txt out/lint.txt || true
+          BT="$ANDROID_HOME/build-tools/36.0.0"
+          "$BT/aapt2" dump badging out/app-release-unsigned.apk > out/badging.txt
+          "$BT/aapt2" dump permissions out/app-release-unsigned.apk > out/permissions.txt
+      - name: Enable hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Start the app on Android 16
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 36
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          disable-animations: true
+          script: bash android/smoke-test.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-out
+          path: out/
+          retention-days: 7
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: android-out
+          path: out
+      - name: Put the unsigned files on the android-build branch
+        run: |
+          git config user.name github-actions
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          SHA=$(git rev-parse --short HEAD)
+          git checkout --orphan android-build
+          git rm -rfq --cached .
+          git add -f out
+          git commit -qm "Android build $SHA [CF-Pages-Skip] [skip ci]"
+          git push -qf origin android-build

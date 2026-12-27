@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">創作キャラウィキ</string>
+    <string name="slow">接続に時間がかかっています。もう一度開くか、ブラウザで開いてください。</string>
+    <string name="no_browser">使えるブラウザがありません。Chromeをインストールするか有効にしてから、もう一度開いてください。</string>
+    <string name="retry">もう一度開く</string>
+    <string name="browser">ブラウザで開く</string>
+    <string name="sc_home">マイホームページ</string>
+    <string name="sc_board">掲示板</string>
+</resources>
