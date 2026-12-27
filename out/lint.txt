@@ -1,0 +1,91 @@
+/home/runner/work/-OC-Wiki-/-OC-Wiki-/android/app/build.gradle:10: Warning: Not targeting the latest versions of Android; compatibility modes apply. Consider testing and updating this version. Consult the android.os.Build.VERSION_CODES javadoc for details. [OldTargetApi]
+        targetSdk 36
+        ~~~~~~~~~~~~
+
+   Explanation for issues of type "OldTargetApi":
+   When your application or sdk runs on a version of Android that is more
+   recent than your targetSdkVersion specifies that it has been tested with,
+   various compatibility modes kick in. This ensures that your application
+   continues to work, but it may look out of place. For example, if the
+   targetSdkVersion is less than 14, your app may get an option button in the
+   UI.
+
+   To fix this issue, set the targetSdkVersion to the highest available value.
+   Then test your app to make sure everything works correctly. You may want to
+   consult the compatibility notes to see what changes apply to each version
+   you are adding support for:
+   https://developer.android.com/reference/android/os/Build.VERSION_CODES.html
+   as well as follow this guide:
+   https://developer.android.com/distribute/best-practices/develop/target-sdk.
+   html
+
+   https://developer.android.com/distribute/best-practices/develop/target-sdk.html
+
+/home/runner/work/-OC-Wiki-/-OC-Wiki-/android/app/src/main/res/xml/shortcuts.xml:2: Warning: Attribute shortcutId is only used in API level 25 and higher (current min is 24) [UnusedAttribute]
+    <shortcut android:shortcutId="home" android:enabled="true" android:icon="@drawable/sc_home" android:shortcutShortLabel="@string/sc_home">
+              ~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/-OC-Wiki-/-OC-Wiki-/android/app/src/main/res/xml/shortcuts.xml:2: Warning: Attribute shortcutShortLabel is only used in API level 25 and higher (current min is 24) [UnusedAttribute]
+    <shortcut android:shortcutId="home" android:enabled="true" android:icon="@drawable/sc_home" android:shortcutShortLabel="@string/sc_home">
+                                                                                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/-OC-Wiki-/-OC-Wiki-/android/app/src/main/res/xml/shortcuts.xml:5: Warning: Attribute shortcutId is only used in API level 25 and higher (current min is 24) [UnusedAttribute]
+    <shortcut android:shortcutId="board" android:enabled="true" android:icon="@drawable/sc_board" android:shortcutShortLabel="@string/sc_board">
+              ~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/-OC-Wiki-/-OC-Wiki-/android/app/src/main/res/xml/shortcuts.xml:5: Warning: Attribute shortcutShortLabel is only used in API level 25 and higher (current min is 24) [UnusedAttribute]
+    <shortcut android:shortcutId="board" android:enabled="true" android:icon="@drawable/sc_board" android:shortcutShortLabel="@string/sc_board">
+                                                                                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "UnusedAttribute":
+   This check finds attributes set in XML files that were introduced in a
+   version newer than the oldest version targeted by your application (with
+   the minSdkVersion attribute).
+
+   This is not an error; the application will simply ignore the attribute.
+   However, if the attribute is important to the appearance or functionality
+   of your application, you should consider finding an alternative way to
+   achieve the same result with only available attributes, and then you can
+   optionally create a copy of the layout in a layout-vNN folder which will be
+   used on API NN or higher where you can take advantage of the newer
+   attribute.
+
+   Note: This check does not only apply to attributes. For example, some tags
+   can be unused too, such as the new <tag> element in layouts introduced in
+   API 21.
+
+/home/runner/work/-OC-Wiki-/-OC-Wiki-/android/app/src/main/res/layout/launch.xml:3: Warning: Possible overdraw: Root element paints background @color/launch_bg with a theme that also paints a background (inferred theme is @style/Launch) [Overdraw]
+    android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/launch_bg">
+                                                                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "Overdraw":
+   If you set a background drawable on a root view, then you should use a
+   custom theme where the theme background is null. Otherwise, the theme
+   background will be painted first, only to have your custom background
+   completely cover it; this is called "overdraw".
+
+   NOTE: This detector relies on figuring out which layouts are associated
+   with which activities based on scanning the Java code, and it's currently
+   doing that using an inexact pattern matching algorithm. Therefore, it can
+   incorrectly conclude which activity the layout is associated with and then
+   wrongly complain that a background-theme is hidden.
+
+   If you want your custom background on multiple pages, then you should
+   consider making a custom theme with your custom background and just using
+   that theme instead of a root element background.
+
+   Of course it's possible that your custom drawable is translucent and you
+   want it to be mixed with the background. However, you will get better
+   performance if you pre-mix the background with your drawable and use that
+   resulting image or color as a custom theme background instead.
+
+/home/runner/work/-OC-Wiki-/-OC-Wiki-/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png: Warning: Launcher icon used as round icon did not have a circular shape [IconLauncherShape]
+
+   Explanation for issues of type "IconLauncherShape":
+   According to the Android Design Guide
+   (https://d.android.com/r/studio-ui/designer/material/iconography) your
+   launcher icons should "use a distinct silhouette", a "three-dimensional,
+   front view, with a slight perspective as if viewed from above, so that
+   users perceive some depth."
+
+   The unique silhouette implies that your launcher icon should not be a
+   filled square.
+
+0 errors, 7 warnings

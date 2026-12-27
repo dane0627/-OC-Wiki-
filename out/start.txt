@@ -1,0 +1,7 @@
+Starting: Intent { cmp=app.ocwiki.android/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: app.ocwiki.android/.MainActivity
+TotalTime: 4909
+WaitTime: 4913
+Complete

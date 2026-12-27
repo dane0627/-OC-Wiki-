@@ -1,0 +1,4 @@
+package: app.ocwiki.android
+uses-permission: name='android.permission.INTERNET'
+permission: app.ocwiki.android.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+uses-permission: name='app.ocwiki.android.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'

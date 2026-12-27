@@ -1,0 +1,4 @@
+    topResumedActivity=ActivityRecord{213159701 u0 com.android.chrome/org.chromium.chrome.browser.customtabs.CustomTabActivity t7}
+    * Hist  #1: ActivityRecord{213159701 u0 com.android.chrome/org.chromium.chrome.browser.customtabs.CustomTabActivity t7}
+    * Hist  #0: ActivityRecord{12744401 u0 app.ocwiki.android/.MainActivity t7}
+      * Hist  #1: ActivityRecord{192204461 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t6}
