@@ -37,6 +37,7 @@ jobs:
           cp android/app/build/outputs/apk/debug/app-debug.apk debug.apk
           cp android/app/build/reports/lint-results-release.txt out/lint.txt || true
           BT="$ANDROID_HOME/build-tools/36.0.0"
+          cp "$BT/lib/apksigner.jar" out/   # 서명은 키를 가진 사람의 컴퓨터에서 한다
           "$BT/aapt2" dump badging out/app-release-unsigned.apk > out/badging.txt
           "$BT/aapt2" dump permissions out/app-release-unsigned.apk > out/permissions.txt
       - name: Enable hardware acceleration
