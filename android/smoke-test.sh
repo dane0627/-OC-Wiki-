@@ -19,6 +19,8 @@ adb shell dumpsys activity activities | grep -E 'topResumedActivity|mResumedActi
 adb shell input keyevent KEYCODE_BACK; sleep 3; adb shell input keyevent KEYCODE_BACK; sleep 3; shot 3-back
 adb shell am force-stop $P; adb shell am force-stop com.android.chrome
 adb shell am start -W -a android.intent.action.VIEW -d 'https://oc-wiki-a4c.pages.dev/home/' -n $P/.MainActivity; sleep 20; shot 4-homepage
+adb shell am force-stop $P; adb shell am force-stop com.android.chrome
+adb shell am start -W -a android.intent.action.VIEW -d 'https://oc-wiki-a4c.pages.dev/?platform=android#board8834' -n $P/.MainActivity; sleep 16; shot 4-board
 # 인터넷이 끊겼을 때
 adb shell am force-stop $P; adb shell am force-stop com.android.chrome
 adb shell svc wifi disable; adb shell svc data disable; sleep 4
