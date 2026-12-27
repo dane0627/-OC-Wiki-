@@ -54,8 +54,8 @@ for filename, paths in [('index.html', ['/', '/index', '/index.html']), ('admin.
     elif filename == 'sheet-maker.html':
         policy += ' https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js;'
     elif filename == 'home.html':
-        # 내 홈페이지(/home/아이디): 유튜브만 안에서 재생한다
-        policy += '; frame-src https://www.youtube-nocookie.com;'
+        # 내 홈페이지(/home/아이디): 유튜브, 그리고 이미지로 저장할 때 자기 화면만 안에서 연다
+        policy += "; frame-src 'self' https://www.youtube-nocookie.com;"
     else:
         policy += ' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com;' 
     policy += " script-src-attr 'none'; object-src 'none'; base-uri 'none'; frame-ancestors " + ("'none'" if filename == 'admin.html' else "'self'") + "; form-action " + ("'none'" if filename == 'admin.html' else "'self'") + ';'
