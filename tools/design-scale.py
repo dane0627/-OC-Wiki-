@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""화면 틀(chrome)의 여백, 모서리 값을 디자인 눈금에 맞춘다. 여러 번 돌려도 결과가 같다.
+"""화면 틀(chrome)의 여백, 모서리, 글자 크기와 굵기를 디자인 눈금에 맞춘다. 여러 번 돌려도 결과가 같다.
 
     python3 tools/design-scale.py          고치기
     python3 tools/design-scale.py --check  눈금에서 벗어난 값이 있으면 실패
@@ -34,11 +34,36 @@ def snap(prop, value):
     return ''.join(out)
 
 
+def text_size(n):
+    """글자 크기 일곱 가지: 12 14 16 18 22 28 36 (그보다 큰 장식 글자는 그대로)"""
+    for top, size in [(12.9, 12), (14.9, 14), (16.9, 16), (19.9, 18), (24.9, 22), (31.9, 28), (40, 36)]:
+        if n <= top:
+            return size
+    return n
+
+
+def text_weight(v):
+    """굵기 세 가지: 400 600 800"""
+    n = {'normal': 400, 'bold': 600}.get(v) or int(v)
+    return str(400 if n < 500 else 600 if n <= 700 else 800)
+
+
+def type_scale(body):
+    px = lambda m: m[1] + f'{text_size(float(m[2])):g}px'
+    body = re.sub(r'((?<![\w-])font-size\s*:\s*)(\d+(?:\.\d+)?)px', lambda m: m[0] if float(m[2]) < 6 else px(m), body)
+    body = re.sub(r'((?<![\w-])font-weight\s*:\s*)(normal|bold|\d{3})\b', lambda m: m[1] + text_weight(m[2]), body)
+    def short(m):
+        v = re.sub(r'^(\s*)(normal|bold|\d{3})\b', lambda k: k[1] + text_weight(k[2]), m[2])
+        v = re.sub(r'(^|\s)(\d+(?:\.\d+)?)px', lambda k: k[1] + f'{text_size(float(k[2])):g}px', v, count=1)
+        return m[1] + v
+    return re.sub(r'((?<![\w-])font\s*:)([^;{}]+)', short, body)
+
+
 def css(text):
     def rule(m):
         if SKIP.search(re.sub(r':not\([^()]*(?:\([^()]*\)[^()]*)*\)', '', m[1])):
             return m[0]
-        return m[1] + '{' + PROPS.sub(lambda p: p[1] + p[2] + snap(p[1], p[3]), m[2]) + '}'
+        return m[1] + '{' + type_scale(PROPS.sub(lambda p: p[1] + p[2] + snap(p[1], p[3]), m[2])) + '}'
     return re.sub(r'([^{}]*)\{([^{}]*)\}', rule, text)
 
 
