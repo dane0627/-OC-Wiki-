@@ -3455,8 +3455,8 @@ Object.assign(dictionary8,Object.fromEntries([['피가 흐르는 연출','Blood 
 const exCache9024=new Map(),exT9024=(ko,en,ja,zh)=>lang8==='zh-TW'?tw8893(zh):({en,ja,zh})[lang8]||ko;
 async function exLoad9024(){const l=['en','ja','zh','zh-TW'].includes(lang8)?lang8:'ko';if(exCache9024.has(l))return exCache9024.get(l);
  const get=async f=>{const r=await fetch('/examples/'+f);if(!r.ok)throw Error('HTTP '+r.status);return r},pics=new Map();
- const pic=n=>{if(!pics.has(n))pics.set(n,get('img/'+n+'.webp').then(r=>r.blob()).then(b=>new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=no;f.readAsDataURL(new Blob([b],{type:'image/webp'}))})));return pics.get(n)};
- const raw=await (await get('data/'+l+'.json')).text(),docs=JSON.parse(raw,(k,v)=>typeof v==='string'&&v.startsWith('@@')?location.origin+'/examples/img/'+v.slice(2)+(v.includes('.')?'':'.webp'):v);
+ const pic=n=>{if(!pics.has(n))pics.set(n,get('img/'+n+'.webp?v=2').then(r=>r.blob()).then(b=>new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=no;f.readAsDataURL(new Blob([b],{type:'image/webp'}))})));return pics.get(n)};
+ const raw=await (await get('data/'+l+'.json')).text(),docs=JSON.parse(raw,(k,v)=>typeof v==='string'&&v.startsWith('@@')?location.origin+'/examples/img/'+v.slice(2)+(v.includes('.')?'':'.webp?v=2'):v);
  for(const d of docs){if(d.image?.startsWith('@'))d.image=await pic(d.image.slice(1));if(d.banner83?.image?.startsWith('@'))d.banner83.image=await pic(d.banner83.image.slice(1))}
  const list=docs.map(normalize);exCache9024.set(l,list);return list}
 async function examplePage9024(did){const m=$('main'),hash=location.hash;m.innerHTML='<p class="help">'+esc(exT9024('예시 문서를 여는 중…','Opening the example…','サンプルを開いています…','正在打开示例…'))+'</p>';
@@ -3466,7 +3466,15 @@ async function examplePage9024(did){const m=$('main'),hash=location.hash;m.inner
  }catch(e){if(location.hash===hash)m.innerHTML='<h1>'+esc(exT9024('예시를 열지 못했어요','Could not open the example','サンプルを開けませんでした','无法打开示例'))+'</h1><p>'+esc(exT9024('인터넷 연결을 확인하고 다시 열어 주세요.','Check your connection and try again.','接続を確認してもう一度開いてください。','请检查网络后重试。'))+'</p>'}}
 // 9.0.25 빨간 링크로 새 문서를 열면 제목이 보이는 맨 위에서 시작한다
 window.addEventListener('hashchange',()=>{if(['create','new'].includes(route()[0]))for(const t of [0,120])setTimeout(()=>{if(['create','new'].includes(route()[0])&&!dirty)scrollTo({top:0,behavior:'instant'})},t)});
+// 9.0.56 예시는 공포 요소가 있어, 담거나 열기 전에 먼저 묻는다
+function askExample9056(have){return new Promise(done=>{
+ const title=have?exT9024('예시 문서를 여시겠습니까?','Open the example pages?','サンプル文書を開きますか？','要打开示例文档吗？'):exT9024('예시 문서를 추가하시겠습니까?','Add the example pages?','サンプル文書を追加しますか？','要添加示例文档吗？');
+ const note=have?exT9024('예시 문서가 이미 내 문서에 있습니다.','The example pages are already in your pages.','サンプル文書はすでに自分の文書にあります。','示例文档已在我的文档中。'):exT9024('내 문서에 추가한 뒤 예시 문서로 이동합니다. 이미 있는 문서는 바꾸지 않습니다.','They will be added to your pages, then the example will open. Pages you already have are not changed.','自分の文書に追加したあと、サンプル文書を開きます。既存の文書は変わりません。','添加到我的文档后会打开示例文档。已有文档不会改变。');
+ showModal('<section class="ask9056" role="group" aria-labelledby="exAskTitle9056"><h2 id="exAskTitle9056">'+esc(title)+'</h2><p><b>'+esc(exT9024('괴담 형식의 문서라 공포 요소가 있습니다.','These are horror stories and contain scary elements.','怪談形式の文書で、ホラー要素を含みます。','这是怪谈形式的文档，含有恐怖元素。'))+'</b></p><p>'+esc(note)+'</p><div class="tools"><button type="button" class="btn" data-n>'+esc(exT9024('취소','Cancel','キャンセル','取消'))+'</button><button type="button" class="btn primary" data-y>'+esc(have?exT9024('열기','Open','開く','打开'):exT9024('추가하기','Add','追加する','添加'))+'</button></div></section>');
+ const box=$('modalbox').querySelector('.ask9056'),watch=new MutationObserver(()=>{if(!box.isConnected)end(false)}),end=v=>{watch.disconnect();done(v)};watch.observe($('modalbox'),{childList:true});
+ box.querySelector('[data-n]').onclick=()=>closeModal();box.querySelector('[data-y]').onclick=()=>{end(true);closeModal()};box.querySelector('[data-n]').focus()})}
 async function installExample9024(open){let list;try{list=await exLoad9024()}catch{toast(exT9024('예시를 불러오지 못했어요.','Could not load the example.','サンプルを読み込めませんでした。','无法载入示例。'));return false}
+ if(!await askExample9056(list.every(d=>get(d.id))))return false;
  const missing=list.filter(d=>!get(d.id));if(!missing.length){navigate('doc/'+(open||list[0].id));return true}
  if(missing.some(d=>byTitle(d.title))){toast(exT9024('같은 제목의 문서가 이미 있어요.','You already have a page with the same title.','同じタイトルの文書があります。','已有同名文档。'));return false}
  const old=clone(db);try{const add=missing.map(d=>normalize(clone(d)));db.docs.push(...add);for(const d of add)change(d,exT9024('공식 예시 담기','Copied from the official example','公式サンプルをコピー','复制官方示例'));if(!save()){db=old;return false}await window.ocWikiLargeFlush?.()}catch(e){db=old;toast(e.message);return false}
