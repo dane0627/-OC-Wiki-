@@ -65,7 +65,8 @@
     "/supabase/*",
     "/docs/*",
     "/tools/*",
-    "/functions/*"
+    "/functions/*",
+    "/api/pic/*"
   ],
   "exclude": []
 }

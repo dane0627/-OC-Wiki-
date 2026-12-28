@@ -1088,6 +1088,11 @@ textarea{resize:vertical;line-height:1.5}
 </style>
 
 <script>
+/* 9.0.58 사파리는 webp로 줄이기를 못 해서 아주 큰 PNG를 돌려준다. 투명한 곳이 없으면 JPEG로 바꾼다 */
+(()=>{const P=HTMLCanvasElement.prototype,D=P.toDataURL,B=P.toBlob;let ok;const can=()=>{if(ok===undefined){const t=document.createElement('canvas');t.width=t.height=1;ok=D.call(t,'image/webp').startsWith('data:image/webp')}return ok};
+const solid=c=>{try{const k=document.createElement('canvas');k.width=Math.max(1,Math.min(200,c.width));k.height=Math.max(1,Math.min(200,c.height));const g=k.getContext('2d');g.drawImage(c,0,0,k.width,k.height);const a=g.getImageData(0,0,k.width,k.height).data;for(let i=3;i<a.length;i+=4)if(a[i]<254)return false;return true}catch{return false}};
+const kind=(c,t)=>t==='image/webp'&&!can()&&solid(c)?'image/jpeg':t;
+P.toDataURL=function(t,q){return D.call(this,kind(this,t),q)};P.toBlob=function(f,t,q){return B.call(this,f,kind(this,t),q)}})();
 {
 /* ---------- helpers ---------- */
 const $=s=>document.querySelector(s);
