@@ -71,6 +71,7 @@ def pages():
             rel = '/' + f.parent.relative_to(ROOT).as_posix() + '/'
             body = f.read_text(encoding='utf-8')
             table[rel] = [html, body, page_policy(body)]
+    table['/guide/profile/'] = ['redirect', '/guide/decorate/']  # 꾸미기 글에 합침
     table['/ads.txt'] = ['text/plain; charset=utf-8', (ROOT / 'ads.txt').read_text(encoding='utf-8'), '']
     table['/sitemap-guide.xml'] = ['application/xml; charset=utf-8', (ROOT / 'sitemap-guide.xml').read_text(encoding='utf-8'), '']
     for f in sorted((ROOT / 'assets').iterdir()):
